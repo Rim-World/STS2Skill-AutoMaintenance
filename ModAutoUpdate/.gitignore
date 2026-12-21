@@ -1,0 +1,7 @@
+# 用户原始 prompt 只保留在本机，不随技能仓库分发。
+/1.PRD/用户prompt/
+
+# Python 工具运行时缓存。
+__pycache__/
+*.pyc
+.pytest_cache/
