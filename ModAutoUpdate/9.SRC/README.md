@@ -20,6 +20,6 @@ sts2-mod-autoupdate/
 
 ## 当前状态
 
-- 版本：0.1.0 设计基线
+- 版本：0.2.0 设计基线
 - 可执行文件：无
 - 实现计划：[2.PLANS/001-G-AutoUpdate首版建设.md](../2.PLANS/001-G-AutoUpdate首版建设.md)
