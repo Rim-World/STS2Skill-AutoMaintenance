@@ -8,22 +8,31 @@
 
 - 增加 `mod-auto-update` 技能目录、中文 `SKILL.md` 和 `config.example.json`。
 - 增加 Python 标准库命令行 `autoupdate.py` 及其 `snapshot check`、`snapshot create` 子命令。
+- 增加 `diff` 子命令，按文件哈希比较反编译源码、按语言和表比较本地化键、按路径和字节数比较 PCK 资源路径。支持完整报告输出到标准输出或新的 `--output` 文件。
+- 增加 `deps check` 子命令，汇总三种清单的最低版本、`PackageReference`/`Reference` 工程引用、本机安装版本和 GitHub 上游版本。
+- 增加依赖登记表（`STS2-RitsuLib`、`BaseLib`）、SemVer 比较和 GitHub 官方接口只读查询；优先 `gh api`，否则匿名 HTTPS。
 - 增加 `snapshot.json` 清单、参考快照完整度检查、staging 生成、自检与落位流程。
-- 增加自动测试脚本、真实 0.115.0 补库验证脚本和 8.TEST 记录。
+- 增加自动测试脚本、真实数据验证脚本和 8.TEST 记录。
 
 ### Changed
 
 - 第一版沿用参考库现有的 `01-References/STS2/v<版本>/` 版本桶，根目录由用户级本地配置指定。
 - 0.115.0 及以后必须保留与 `sts2.dll` 同目录的 `sts2.xml`；生成前把程序集和 XML 复制到 staging。
+- 配置增加可选字段 `installed_mod_dirs`；省略时等同于空数组，不破坏旧的快照配置。
+- `SKILL.md` 现在覆盖参考快照、版本差异、依赖检查以及改动后的验证与交付说明。
+- 版本号解析独立到 `versions.py`，原有 `snapshot` 命令保持兼容。
 
 ### Verified
 
 - 17 个测试全部通过；详见 `8.TEST/0.4.0-dev/logs/013-unittest-final.log`。
 - 用本机 0.115.0 游戏文件在测试根目录生成快照后，3,935 个 `.cs` 与 915 个本地化文件的路径和 SHA-256 与现有快照一致。详见 `8.TEST/0.4.0-dev/logs/012-e2e-compare-after-move.log`。
+- 版本差异与依赖检查的 28 个新测试通过，原有 17 个测试回归通过；最后组合运行 45 个测试全部通过，见 `8.TEST/0.4.0-dev/logs/029-all-unittest-final-after-test-cleanup.log`。
+- 真实 `v0.114.0` → `v0.115.0` 差异报告包含源码新增 45、删除 9、变化 287，本地化键新增 203、删除 211、变化 737，资源新增 31、删除 3,798、大小变化 272；退出码 0。
+- 对 18 个活跃 mod 只读运行依赖检查，5 个 RitsuLib 依赖均为 `current`：清单最低版本满足，本机安装 0.6.26，上游 Release `v0.6.26`。检查前后 `9.SRC` 状态不变，见 `8.TEST/0.4.0-dev/logs/024-real-first-version-e2e-final.log`。
 
 ### Note
 
-- 本版本尚未打包，版本差异与依赖检查工具尚未实现。
+- 本版本为初版，尚未发布 tag；不包含自动适配、通用构建/测试、游戏内测试或发布。真实检查只证明当时读到的资料与版本事实。
 
 ## [0.3.0] - 2026-12-23
 

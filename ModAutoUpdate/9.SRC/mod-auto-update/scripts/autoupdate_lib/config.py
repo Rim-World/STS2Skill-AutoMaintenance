@@ -44,6 +44,7 @@ class Config:
     snapshot_root: Path
     game_dirs: tuple[Path, ...]
     ilspycmd: str
+    installed_mod_dirs: tuple[Path, ...] = ()
 
     @classmethod
     def load(cls, explicit_path: str | None = None) -> "Config":
@@ -84,6 +85,18 @@ class Config:
                 candidate = config_path.parent / candidate
             game_dirs.append(candidate.resolve())
 
+        raw_installed_dirs = data.get("installed_mod_dirs", [])
+        if not isinstance(raw_installed_dirs, list) or not all(
+            isinstance(item, str) and item.strip() for item in raw_installed_dirs
+        ):
+            raise ConfigError("字段 installed_mod_dirs 必须是字符串数组。")
+        installed_mod_dirs: list[Path] = []
+        for item in raw_installed_dirs:
+            candidate = Path(_expand(item))
+            if not candidate.is_absolute():
+                candidate = config_path.parent / candidate
+            installed_mod_dirs.append(candidate.resolve())
+
         ilspy_text = _require_text(data, "ilspycmd")
         ilspy_expanded = _expand(ilspy_text)
         looks_like_path = "/" in ilspy_expanded or "\\" in ilspy_expanded
@@ -100,4 +113,5 @@ class Config:
             snapshot_root=root,
             game_dirs=tuple(game_dirs),
             ilspycmd=ilspy_value,
+            installed_mod_dirs=tuple(installed_mod_dirs),
         )

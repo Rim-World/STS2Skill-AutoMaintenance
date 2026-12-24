@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "dependencies": {
+    "STS2-RitsuLib": {
+      "github_repo": "BAKAOLC/STS2-RitsuLib",
+      "package_prefixes": [
+        "STS2.RitsuLib",
+        "STS2-RitsuLib"
+      ],
+      "dll_prefixes": [
+        "STS2-RitsuLib"
+      ]
+    },
+    "BaseLib": {
+      "github_repo": "Alchyr/BaseLib-StS2",
+      "package_prefixes": [
+        "BaseLib"
+      ],
+      "dll_prefixes": [
+        "BaseLib"
+      ]
+    }
+  }
+}

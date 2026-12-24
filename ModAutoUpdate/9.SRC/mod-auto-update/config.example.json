@@ -4,5 +4,9 @@
     "D:/Steam/steamapps/common/Slay the Spire 2",
     "D:/path/to/STS2-Runtimes/STS2-v0.111.1/game"
   ],
-  "ilspycmd": "C:/Users/you/.dotnet/tools/ilspycmd.exe"
+  "ilspycmd": "C:/Users/you/.dotnet/tools/ilspycmd.exe",
+  "installed_mod_dirs": [
+    "D:/Steam/steamapps/common/Slay the Spire 2/mods",
+    "D:/Steam/steamapps/workshop/content/2868840"
+  ]
 }
