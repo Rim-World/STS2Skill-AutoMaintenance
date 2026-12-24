@@ -1,0 +1,8 @@
+{
+  "snapshot_root": "D:/path/to/STS2-Reference/01-References/STS2",
+  "game_dirs": [
+    "D:/Steam/steamapps/common/Slay the Spire 2",
+    "D:/path/to/STS2-Runtimes/STS2-v0.111.1/game"
+  ],
+  "ilspycmd": "C:/Users/you/.dotnet/tools/ilspycmd.exe"
+}

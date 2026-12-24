@@ -2,6 +2,29 @@
 
 本文件面向源码使用者，遵循 Keep a Changelog 格式。完整开发记录见 `7.ChangeLog/`。
 
+## [0.4.0-dev] - 2026-12-24
+
+### Added
+
+- 增加 `mod-auto-update` 技能目录、中文 `SKILL.md` 和 `config.example.json`。
+- 增加 Python 标准库命令行 `autoupdate.py` 及其 `snapshot check`、`snapshot create` 子命令。
+- 增加 `snapshot.json` 清单、参考快照完整度检查、staging 生成、自检与落位流程。
+- 增加自动测试脚本、真实 0.115.0 补库验证脚本和 8.TEST 记录。
+
+### Changed
+
+- 第一版沿用参考库现有的 `01-References/STS2/v<版本>/` 版本桶，根目录由用户级本地配置指定。
+- 0.115.0 及以后必须保留与 `sts2.dll` 同目录的 `sts2.xml`；生成前把程序集和 XML 复制到 staging。
+
+### Verified
+
+- 17 个测试全部通过；详见 `8.TEST/0.4.0-dev/logs/013-unittest-final.log`。
+- 用本机 0.115.0 游戏文件在测试根目录生成快照后，3,935 个 `.cs` 与 915 个本地化文件的路径和 SHA-256 与现有快照一致。详见 `8.TEST/0.4.0-dev/logs/012-e2e-compare-after-move.log`。
+
+### Note
+
+- 本版本尚未打包，版本差异与依赖检查工具尚未实现。
+
 ## [0.3.0] - 2026-12-23
 
 ### Added

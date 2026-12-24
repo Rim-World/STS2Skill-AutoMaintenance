@@ -5,3 +5,11 @@
 __pycache__/
 *.pyc
 .pytest_cache/
+
+# 测试日志、测试工作目录与真实补库产物只保存在本机，不随仓库分发。
+/8.TEST/*/logs/
+/8.TEST/*/work/
+/8.TEST/*/artifacts/
+
+# 施工临时目录只保存在本机。
+/TMP/*/
