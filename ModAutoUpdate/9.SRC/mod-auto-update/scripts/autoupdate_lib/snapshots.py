@@ -17,6 +17,7 @@ from typing import Callable
 from . import __version__
 from .config import Config
 from .pck import PckError, extract_reference_files
+from .versions import normalize_version
 
 
 COUNT_KEYS = (
@@ -35,17 +36,6 @@ class BlockedError(Exception):
 
 class GenerationError(Exception):
     """生成过程开始后失败；可能留下 staging 供诊断。"""
-
-
-def normalize_version(raw: str) -> str:
-    if not isinstance(raw, str):
-        raise ValueError("版本号必须是字符串。")
-    text = raw.strip()
-    if text[:1] in ("v", "V"):
-        text = text[1:]
-    if not re.fullmatch(r"[0-9]+(?:\.[0-9]+){2,}(?:[-+][0-9A-Za-z.-]+)?", text):
-        raise ValueError(f"版本号格式不合法：{raw!r}。应写成 0.115.0 或 v0.115.0。")
-    return text
 
 
 def _version_tuple(version: str) -> tuple[int, ...]:
