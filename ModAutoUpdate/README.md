@@ -4,7 +4,7 @@
 
 ## 第一版（0.4.0-dev）
 
-- [技能说明](9.SRC/mod-auto-update/SKILL.md)：精简中文主入口（127 行），按需路由至 `references/runtime-copy.md` 与 `references/review-and-report.md`（含两份只读审阅提示词模板）。
+- [技能说明](9.SRC/mod-auto-update/SKILL.md)：精简中文主入口（122 行），按需路由至 `references/runtime-copy.md` 与 `references/review-and-report.md`（含两份只读审阅提示词模板）。
 - [源码说明](9.SRC/README.md)：目录结构、命令和当前实现范围。
 - [第一版工具契约](6.SPEC/008-第一版工具契约.md)：参考快照检查与生成、退出码。
 - [版本差异与依赖检查契约](6.SPEC/009-版本差异与依赖检查契约.md)：可选安装目录配置、版本差异、依赖事实与退出码。
