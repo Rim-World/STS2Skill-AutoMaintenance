@@ -69,6 +69,11 @@ def _build_parser() -> argparse.ArgumentParser:
         metavar="FILE",
         help="把完整报告写入一个尚不存在的新文件；省略时完整报告输出到标准输出。",
     )
+    diff.add_argument(
+        "--mod-root",
+        metavar="DIR",
+        help="可选；指定目标 mod 仓库，按静态文本和标识符只保留命中交集。",
+    )
 
     deps = subparsers.add_parser("deps", help="检查目标 mod 的依赖事实（只读）。")
     deps_actions = deps.add_subparsers(dest="deps_action", required=True)
@@ -136,7 +141,10 @@ def _run_snapshot(args: argparse.Namespace, config: Config) -> int:
 def _run_diff(args: argparse.Namespace, config: Config) -> int:
     try:
         report = compare_snapshots(
-            config.snapshot_root, args.old_version, args.new_version
+            config.snapshot_root,
+            args.old_version,
+            args.new_version,
+            mod_root=args.mod_root,
         )
     except ValueError as exc:
         print(f"参数错误：{exc}", file=sys.stderr)

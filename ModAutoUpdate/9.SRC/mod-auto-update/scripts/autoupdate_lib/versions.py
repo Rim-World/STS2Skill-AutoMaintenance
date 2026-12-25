@@ -30,6 +30,20 @@ def normalize_version(raw: str) -> str:
     return text
 
 
+def parse_version_core(raw: str) -> tuple[int, ...]:
+    """提取合法游戏版本号的数字主段元组，供版本基线判断复用。"""
+
+    normalized = normalize_version(raw)
+    main = re.split(r"[-+]", normalized, maxsplit=1)[0]
+    return tuple(int(part) for part in main.split("."))
+
+
+def version_at_least(raw: str, minimum: tuple[int, ...]) -> bool:
+    """判断版本号数字主段是否达到给定基线（含预发布同主版本）。"""
+
+    return parse_version_core(raw) >= minimum
+
+
 @total_ordering
 @dataclass(frozen=True)
 class SemVer:

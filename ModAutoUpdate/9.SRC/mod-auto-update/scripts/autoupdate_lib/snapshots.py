@@ -17,7 +17,7 @@ from typing import Callable
 from . import __version__
 from .config import Config
 from .pck import PckError, extract_reference_files
-from .versions import normalize_version
+from .versions import normalize_version, version_at_least
 
 
 COUNT_KEYS = (
@@ -38,13 +38,8 @@ class GenerationError(Exception):
     """生成过程开始后失败；可能留下 staging 供诊断。"""
 
 
-def _version_tuple(version: str) -> tuple[int, ...]:
-    main = re.split(r"[-+]", version, maxsplit=1)[0]
-    return tuple(int(part) for part in main.split("."))
-
-
 def _xml_required(version: str) -> bool:
-    return _version_tuple(version) >= (0, 115, 0)
+    return version_at_least(version, (0, 115, 0))
 
 
 def _sha256(path: Path) -> str:

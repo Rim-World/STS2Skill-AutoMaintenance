@@ -26,6 +26,7 @@ class ApiResponse:
     payload: object | None
     status: int | None
     error: str | None
+    fallback_note: str | None = None
 
 
 @dataclass(frozen=True)
@@ -36,6 +37,7 @@ class UpstreamInfo:
     source_url: str | None
     queried_at: str
     error: str | None = None
+    fallback_note: str | None = None
 
 
 def _short_error(text: str, limit: int = 500) -> str:
@@ -58,7 +60,33 @@ class GitHubApi:
 
     def get_json(self, endpoint: str) -> ApiResponse:
         if self.gh_executable:
-            return self._get_with_gh(endpoint)
+            gh_response = self._get_with_gh(endpoint)
+            if gh_response.status in (200, 404):
+                return gh_response
+            fallback = self._get_with_urllib(endpoint)
+            gh_reason = gh_response.error or (
+                f"HTTP {gh_response.status}"
+                if gh_response.status is not None
+                else "gh api 查询失败"
+            )
+            if fallback.status in (200, 404):
+                return ApiResponse(
+                    payload=fallback.payload,
+                    status=fallback.status,
+                    error=fallback.error,
+                    fallback_note=f"gh api 不可用（{gh_reason}），已回退匿名 HTTPS。",
+                )
+            fallback_reason = fallback.error or (
+                f"HTTP {fallback.status}"
+                if fallback.status is not None
+                else "匿名 HTTPS 查询失败"
+            )
+            return ApiResponse(
+                payload=None,
+                status=fallback.status if fallback.status is not None else gh_response.status,
+                error=f"{gh_reason}；回退匿名 HTTPS 也失败：{fallback_reason}",
+                fallback_note=None,
+            )
         return self._get_with_urllib(endpoint)
 
     def _get_with_gh(self, endpoint: str) -> ApiResponse:
@@ -188,6 +216,7 @@ def query_latest(
             source_url=html_url,
             queried_at=queried_at,
             error=None,
+            fallback_note=response.fallback_note,
         )
 
     if response.status != 404:
@@ -217,4 +246,5 @@ def query_latest(
         source_url=f"https://github.com/{repo}/tree/{quote(tag, safe='')}",
         queried_at=queried_at,
         error=None,
+        fallback_note=tags_response.fallback_note or response.fallback_note,
     )
