@@ -5,8 +5,9 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 from dataclasses import dataclass, field
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Iterable
 
 from .snapshots import SnapshotCheck, check_snapshot
@@ -14,6 +15,21 @@ from .versions import normalize_version
 
 
 STATUS_LABELS = {"complete": "完整", "partial": "部分", "missing": "缺失"}
+MOD_IGNORED_DIRS = {
+    "bin",
+    "obj",
+    ".git",
+    ".godot",
+    ".vs",
+    "node_modules",
+    "packages",
+    "tmp",
+    "__pycache__",
+}
+MOD_SCAN_SUFFIXES = {".cs", ".json", ".tscn", ".tres", ".csproj", ".cfg", ".gd"}
+IDENT_RE = re.compile(r"\b[A-Za-z_][A-Za-z0-9_]*\b")
+STRING_LITERAL_RE = re.compile(r'"([^"\r\n]{2,200})"')
+RES_PATH_RE = re.compile(r'res://([^\s"\'`<>]+)')
 
 
 class DiffBlockedError(Exception):
@@ -83,6 +99,16 @@ class ResourceDiff:
         return len(self.added) + len(self.removed) + len(self.changed)
 
 
+@dataclass(frozen=True)
+class ModFilterSummary:
+    mod_root: Path
+    scan_root: Path
+    scanned_files: int
+    total_source_changes: int
+    total_localization_changes: int
+    total_resource_changes: int
+
+
 @dataclass
 class DiffReport:
     snapshot_root: Path
@@ -94,6 +120,7 @@ class DiffReport:
     localization: LocalizationDiff
     resources: ResourceDiff
     source_errors: list[str] = field(default_factory=list)
+    mod_filter: ModFilterSummary | None = None
 
     @property
     def errors(self) -> list[str]:
@@ -312,13 +339,142 @@ def _blocked_message(
     return "\n".join(lines)
 
 
+@dataclass(frozen=True)
+class _ModSignals:
+    mod_root: Path
+    scan_root: Path
+    scanned_files: int
+    identifiers: set[str]
+    string_literals: set[str]
+    resource_paths: set[str]
+    combined_text: str
+
+
+def _collect_mod_signals(raw_mod_root: str | Path) -> _ModSignals:
+    mod_root = Path(raw_mod_root).expanduser().resolve()
+    if not mod_root.exists() or not mod_root.is_dir():
+        raise ValueError(f"--mod-root 指定的目录不存在或不是目录：{mod_root}")
+    scan_root = mod_root / "9.SRC"
+    if not scan_root.is_dir():
+        scan_root = mod_root
+
+    identifiers: set[str] = set()
+    string_literals: set[str] = set()
+    resource_paths: set[str] = set()
+    chunks: list[str] = []
+    scanned_files = 0
+
+    for directory, dirnames, filenames in os.walk(scan_root, topdown=True, followlinks=False):
+        dirnames[:] = sorted(
+            name for name in dirnames if name.lower() not in MOD_IGNORED_DIRS
+        )
+        current = Path(directory)
+        for name in sorted(filenames):
+            path = current / name
+            suffix = path.suffix.lower()
+            if suffix not in MOD_SCAN_SUFFIXES:
+                continue
+            try:
+                if path.stat().st_size > 2_000_000:
+                    continue
+                text = path.read_text(encoding="utf-8-sig", errors="replace")
+            except OSError:
+                continue
+            scanned_files += 1
+            chunks.append(text)
+            if suffix == ".cs":
+                identifiers.update(IDENT_RE.findall(text))
+            string_literals.update(STRING_LITERAL_RE.findall(text))
+            for match in RES_PATH_RE.findall(text):
+                cleaned = match.lstrip("/")
+                if cleaned:
+                    resource_paths.add(cleaned)
+
+    return _ModSignals(
+        mod_root=mod_root,
+        scan_root=scan_root,
+        scanned_files=scanned_files,
+        identifiers=identifiers,
+        string_literals=string_literals,
+        resource_paths=resource_paths,
+        combined_text="\n".join(chunks),
+    )
+
+
+def _source_matches_mod(relative_cs: str, signals: _ModSignals) -> bool:
+    stem = PurePosixPath(relative_cs).stem
+    base_name = stem.split("`", 1)[0]
+    return base_name in signals.identifiers or stem in signals.identifiers
+
+
+def _localization_matches_mod(item: LocalizationKey, signals: _ModSignals) -> bool:
+    if item.key in signals.string_literals:
+        return True
+    if len(item.key) >= 4 and item.key in signals.combined_text:
+        return True
+    return False
+
+
+def _resource_matches_mod(resource_path: str, signals: _ModSignals) -> bool:
+    cleaned = resource_path.lstrip("/")
+    if cleaned in signals.resource_paths:
+        return True
+    if len(cleaned) >= 6 and cleaned in signals.combined_text:
+        return True
+    return False
+
+
+def _apply_mod_filter(
+    sources: FileDiff,
+    localization: LocalizationDiff,
+    resources: ResourceDiff,
+    signals: _ModSignals,
+) -> tuple[FileDiff, LocalizationDiff, ResourceDiff, ModFilterSummary]:
+    summary = ModFilterSummary(
+        mod_root=signals.mod_root,
+        scan_root=signals.scan_root,
+        scanned_files=signals.scanned_files,
+        total_source_changes=sources.total_changes,
+        total_localization_changes=localization.total_changes,
+        total_resource_changes=resources.total_changes,
+    )
+    filtered_sources = FileDiff(
+        added=[item for item in sources.added if _source_matches_mod(item, signals)],
+        removed=[item for item in sources.removed if _source_matches_mod(item, signals)],
+        changed=[item for item in sources.changed if _source_matches_mod(item, signals)],
+        unchanged=sources.unchanged,
+    )
+    filtered_localization = LocalizationDiff(
+        added=[item for item in localization.added if _localization_matches_mod(item, signals)],
+        removed=[item for item in localization.removed if _localization_matches_mod(item, signals)],
+        changed=[item for item in localization.changed if _localization_matches_mod(item, signals)],
+        unchanged_keys=localization.unchanged_keys,
+        compared_tables=localization.compared_tables,
+        ignored_non_json_files=localization.ignored_non_json_files,
+        errors=list(localization.errors),
+    )
+    filtered_resources = ResourceDiff(
+        added=[item for item in resources.added if _resource_matches_mod(item, signals)],
+        removed=[item for item in resources.removed if _resource_matches_mod(item, signals)],
+        changed=[item for item in resources.changed if _resource_matches_mod(item.path, signals)],
+        unchanged=resources.unchanged,
+        errors=list(resources.errors),
+    )
+    return filtered_sources, filtered_localization, filtered_resources, summary
+
+
 def compare_snapshots(
-    snapshot_root: Path, old_version: str, new_version: str
+    snapshot_root: Path,
+    old_version: str,
+    new_version: str,
+    *,
+    mod_root: str | Path | None = None,
 ) -> DiffReport:
     """比较两个完整快照；快照不完整时不读取任何差异内容。"""
 
     old = normalize_version(old_version)
     new = normalize_version(new_version)
+    signals = _collect_mod_signals(mod_root) if mod_root is not None else None
     old_check = check_snapshot(snapshot_root, old)
     new_check = check_snapshot(snapshot_root, new)
     if old_check.status != "complete" or new_check.status != "complete":
@@ -335,6 +491,11 @@ def compare_snapshots(
     resources = _compare_resources(
         old_path / "filelist.txt", new_path / "filelist.txt"
     )
+    mod_filter: ModFilterSummary | None = None
+    if signals is not None:
+        sources, localization, resources, mod_filter = _apply_mod_filter(
+            sources, localization, resources, signals
+        )
     return DiffReport(
         snapshot_root=snapshot_root.resolve(),
         from_version=old,
@@ -345,6 +506,7 @@ def compare_snapshots(
         localization=localization,
         resources=resources,
         source_errors=source_errors,
+        mod_filter=mod_filter,
     )
 
 
@@ -352,6 +514,18 @@ def _counts_lines(report: DiffReport) -> list[str]:
     source = report.sources
     localization = report.localization
     resources = report.resources
+    mod_filter = report.mod_filter
+    if mod_filter is not None:
+        return [
+            f"源码（筛选命中 / 全量变更：{source.total_changes} / {mod_filter.total_source_changes}）："
+            f"新增 {len(source.added)}，删除 {len(source.removed)}，变化 {len(source.changed)}",
+            f"本地化（筛选命中 / 全量变更：{localization.total_changes} / {mod_filter.total_localization_changes}）："
+            f"新增键 {len(localization.added)}，删除键 {len(localization.removed)}，"
+            f"值变化 {len(localization.changed)}；比较表文件 {localization.compared_tables} 个，"
+            f"忽略非 JSON 文件 {localization.ignored_non_json_files} 个",
+            f"资源（筛选命中 / 全量变更：{resources.total_changes} / {mod_filter.total_resource_changes}）："
+            f"新增 {len(resources.added)}，删除 {len(resources.removed)}，大小变化 {len(resources.changed)}",
+        ]
     return [
         f"源码：新增 {len(source.added)}，删除 {len(source.removed)}，"
         f"变化 {len(source.changed)}，未变化 {source.unchanged}",
@@ -393,12 +567,21 @@ def render_diff(report: DiffReport) -> str:
         f"新版本：{report.to_version}",
         f"旧快照：{report.from_path}",
         f"新快照：{report.to_path}",
-        f"结论：{conclusion}",
-        "",
-        "统计：",
-        *(f"  - {line}" for line in _counts_lines(report)),
-        "",
     ]
+    if report.mod_filter is not None:
+        lines.append(
+            f"筛选目标：{report.mod_filter.mod_root}"
+            f"（扫描 {report.mod_filter.scan_root}，共 {report.mod_filter.scanned_files} 个文件）"
+        )
+    lines.extend(
+        [
+            f"结论：{conclusion}",
+            "",
+            "统计：",
+            *(f"  - {line}" for line in _counts_lines(report)),
+            "",
+        ]
+    )
     _append_section(
         lines,
         "源码文件：",
@@ -440,6 +623,12 @@ def render_diff(report: DiffReport) -> str:
             "下一步：按目标 mod 用到的类型名、本地化键和资源路径筛选相关项，再阅读对应源码。",
         ]
     )
+    if report.mod_filter is not None:
+        lines.append(
+            "筛选说明：--mod-root 仅基于静态文本、标识符和 res:// 路径匹配，"
+            "无法涵盖反射、动态拼接字符串或基类间接继承造成的影响；"
+            "需要排查隐藏影响时请不带 --mod-root 查看全量差异。"
+        )
     return "\n".join(lines) + "\n"
 
 
@@ -480,8 +669,17 @@ def format_diff_summary(report: DiffReport, output: Path) -> str:
         "版本差异报告已写入。",
         f"旧版本：{report.from_version}",
         f"新版本：{report.to_version}",
-        *(f"{line}" for line in _counts_lines(report)),
-        f"读取或解析错误：{len(report.errors)} 个",
-        f"完整报告：{output}",
     ]
+    if report.mod_filter is not None:
+        lines.append(
+            f"筛选目标：{report.mod_filter.mod_root}"
+            f"（扫描 {report.mod_filter.scanned_files} 个文件）"
+        )
+    lines.extend(
+        [
+            *(f"{line}" for line in _counts_lines(report)),
+            f"读取或解析错误：{len(report.errors)} 个",
+            f"完整报告：{output}",
+        ]
+    )
     return "\n".join(lines)

@@ -803,7 +803,13 @@ class DependencyTests(unittest.TestCase):
         self.assertEqual(item.status, "current")
         self.assertEqual(item.declared_minima[0].value, "0.6.23")
         self.assertTrue(any(ref.compat_target == "0.111.0" for ref in item.compile_refs))
-        self.assertTrue(any(entry.value == "0.6.26" for entry in item.local_installations))
+        self.assertTrue(item.local_installations)
+        self.assertTrue(
+            all(
+                entry.parsed is not None and entry.parsed >= item.declared_minima[0].parsed
+                for entry in item.local_installations
+            )
+        )
         self.assertEqual(state_of(mod / "9.SRC"), before)
 
     def test_render_lists_all_facts_and_limitation(self) -> None:

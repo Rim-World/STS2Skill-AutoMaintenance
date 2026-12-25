@@ -2,6 +2,40 @@
 
 本文件面向源码使用者，遵循 Keep a Changelog 格式。完整开发记录见 `7.ChangeLog/`。
 
+## [0.4.0-dev 修订 5] - 2026-12-25
+
+### Added
+
+- `diff` 子命令新增 `--mod-root <目录>` 只读筛选参数：基于静态文本、标识符与 `res://` 路径保留命中目标 mod 的差异交集，保留全量变更统计并输出静态筛选边界说明。
+- `SKILL.md` 新增 `references/runtime-copy.md` 与 `references/review-and-report.md`，内置两份可直接复用的只读子代理审阅提示词模板（模板 A：diff 审阅；模板 B：整体深入审阅）。
+- 新增 `TOOLS/scripts/sync-skill.ps1` 双目录同步安装脚本，同时安装并逐文件校验 `%USERPROFILE%\.dsh\skills\mod-auto-update` 与 `%USERPROFILE%\.agents\skills\mod-auto-update`。
+- 新增 `8.TEST/0.4.0-dev/test_audit_fixes.py`（12 项新测试）与 `TEST_CASES-03.md`，覆盖 F-01 至 F-09 全部修复项。
+
+### Fixed
+
+- `github.py`：`gh api` 返回非 200 且非 404 错误或不可用时自动回退匿名 GitHub REST，成功时在报告输出回退说明，双失败时合并错误信息；404 保持正常回退标签查询语义。
+- `dependencies.py`：保留 `SP-208` 运行环境状态与退出码语义，同时独立对比带版本 NuGet 包引用与清单 `min_version` 相对上游的版本；存在落后工程包引用时在工程引用对比、注意、下一步和总体结论中显式提示。
+- `dependencies.py`：`.csproj` 无条件 `<PropertyGroup>` 属性改为后定义覆盖前定义，并收集带 `Condition` 的属性及同仓库 `Directory.Build.props` 在报告说明中提示。
+- `pck.py` 与 `versions.py`/`snapshots.py`：PCK 格式版本严格校验等于 3（拒绝 v2、v4+）；主版本基线比较收口到 `versions.parse_version_core` 与 `versions.version_at_least`。
+- `test_diff_and_dependencies.py`：移除 `test_real_mod_reads_ritsu_facts` 中写死的 `"0.6.26"`，改为验证本机安装版本非空且不低于清单最低版本。
+
+### Changed
+
+- 将 `SKILL.md` 从 260 行精简拆分为 127 行主流程入口，保留四处用户手动修改措辞。
+- 对齐上级 `Mod/AGENTS.md` 与 `STS2-Runtimes/README.md`：明确区分验证阶段（仅用副本，不碰正版）与收口交付阶段（「一式三份」部署）；补充旧版副本存档降级风险提示；补充 beta 迭代自动停止兼容上一 beta 旧版检查点。
+- 为整体审阅后修改代码并重跑最终验证补充返工上限（追加最多 1 轮独立定向复核，仍不通过则中止并汇报），并将用户显式裁剪口子写入 `SKILL.md` 正文。
+- 修正 `SDD 009` 过期状态栏并同步更新 `007-精简设计.md`、`SPEC 009/010/011` 与相关文档索引。
+
+### Verified
+
+- 全部 57 项单元与集成测试通过（`Ran 57 tests in 27.634s`，`OK`，退出码 0），日志见 `8.TEST/0.4.0-dev/logs/050-all-unittest-after-audit-fixes.log`。
+- 源码、`.dsh\skills\mod-auto-update`、`.agents\skills\mod-auto-update` 与 `10.OUTPUT/mod-auto-update-0.4.0-dev-r5.zip` 共 15 个文件逐字节 SHA-256 一致；r5 包 49,548 字节，SHA-256：`8AF4298500EFBDF005B20CA546C61315CB2855F3117BA75099F0805F57415ACD`，日志见 `051-sync-install-and-package-r5.log`。
+- 双安装副本只读冒烟通过；真实 `0.114.0 → 0.115.0` 对 `STS2Mod-角色mod屏蔽` 执行只读 `diff --mod-root` 退出 0，报告从 323,972 字节缩减至 2,593 字节；首轮至 r4 旧包哈希未变，日志见 `052-dual-installed-smoke-r5.log`。
+
+### Note
+
+- 按用户指示，本轮未对真实活跃 mod 执行端到端维护、两轮子代理实跑或游戏启动测试，未修改仓库外的父目录 `Mod/AGENTS.md`。
+
 ## [0.4.0-dev 修订 4] - 2026-12-25
 
 ### Added

@@ -92,6 +92,8 @@ class DependencyRecord:
     upstream: UpstreamInfo | None = None
     status: str = "unknown"
     issues: list[str] = field(default_factory=list)
+    outdated_compile_refs: list[str] = field(default_factory=list)
+    outdated_declared_minima: list[str] = field(default_factory=list)
 
 
 @dataclass
@@ -242,18 +244,54 @@ def _iter_project_files(base: Path):
                 yield current / name
 
 
-def _properties(root: ET.Element) -> dict[str, str]:
-    properties: dict[str, str] = {}
+def _properties(root: ET.Element) -> tuple[dict[str, str], list[str]]:
+    """解析工程属性：无条件属性按后定义覆盖前定义，并记录带 Condition 的属性名。"""
+
+    unconditional: dict[str, str] = {}
+    conditional_fallback: dict[str, str] = {}
+    conditional_names: set[str] = set()
     for group in list(root):
         if _local_name(group.tag) != "PropertyGroup":
             continue
+        group_has_condition = bool((group.get("Condition") or "").strip())
         for child in list(group):
             if len(child) != 0 or child.text is None:
                 continue
             value = child.text.strip()
-            if value:
-                properties.setdefault(_local_name(child.tag).lower(), value)
-    return properties
+            if not value:
+                continue
+            raw_name = _local_name(child.tag)
+            key = raw_name.lower()
+            child_has_condition = bool((child.get("Condition") or "").strip())
+            if group_has_condition or child_has_condition:
+                conditional_names.add(raw_name)
+                conditional_fallback[key] = value
+            else:
+                unconditional[key] = value
+    merged = dict(conditional_fallback)
+    merged.update(unconditional)
+    return merged, sorted(conditional_names)
+
+
+def _find_directory_build_props(project_path: Path, stop_root: Path) -> list[Path]:
+    found: list[Path] = []
+    current = project_path.parent.resolve()
+    boundary = stop_root.resolve()
+    while True:
+        try:
+            for item in current.iterdir():
+                if item.is_file() and item.name.lower() == "directory.build.props":
+                    found.append(item.resolve())
+        except OSError:
+            pass
+        if current == boundary or current.parent == current:
+            break
+        try:
+            current.relative_to(boundary)
+        except ValueError:
+            break
+        current = current.parent
+    return found
 
 
 def _expand_properties(value: str, properties: dict[str, str]) -> str:
@@ -329,21 +367,35 @@ def _read_compile_refs(
     target_root: Path,
     registry: dict[str, RegistryEntry],
     errors: list[str],
+    notes: list[str],
     ignored_packages: set[str],
     ignored_assemblies: set[str],
 ) -> dict[str, list[CompileReference]]:
     package_index = _package_prefix_index(registry)
     dll_index = _dll_prefix_index(registry)
     refs: dict[str, list[CompileReference]] = {}
+    seen_props: set[Path] = set()
     for project_path in projects:
         relative = project_path.relative_to(target_root).as_posix()
+        for props_path in _find_directory_build_props(project_path, target_root):
+            if props_path not in seen_props:
+                seen_props.add(props_path)
+                props_rel = props_path.relative_to(target_root).as_posix()
+                notes.append(
+                    f"检测到 {props_rel}，工具未解析 Directory.Build.props 中的共享属性，请核对是否影响引用。"
+                )
         try:
             tree = ET.parse(project_path)
         except (ET.ParseError, OSError) as exc:
             errors.append(f"工程文件无法解析：{relative}（{type(exc).__name__}: {exc}）")
             continue
         root = tree.getroot()
-        properties = _properties(root)
+        properties, conditional_names = _properties(root)
+        if conditional_names:
+            notes.append(
+                f"工程 {relative} 含有带 Condition 的属性（{', '.join(conditional_names)}），"
+                "工具未求值条件分支，请直接核对原始 .csproj。"
+            )
         for element in root.iter():
             tag = _local_name(element.tag).lower()
             if tag == "packagereference":
@@ -607,6 +659,23 @@ def _finish_fact(
         )
         status = "update_available" if highest_local < upstream_parsed else "current"
 
+    outdated_compile_refs: list[str] = []
+    outdated_declared_minima: list[str] = []
+    if upstream_parsed is not None and upstream is not None and upstream.version:
+        for ref in fact.compile_refs:
+            if ref.kind != "package" or not ref.version:
+                continue
+            pkg_parsed = parse_semver(ref.version)
+            if pkg_parsed is not None and pkg_parsed < upstream_parsed:
+                detail = f"{ref.name} {ref.version} < 上游 {upstream.version}（{ref.project}）"
+                outdated_compile_refs.append(detail)
+                fact.issues.append(f"工程包引用落后于上游：{detail}。")
+        for declared in declared_valid:
+            if declared.parsed is not None and declared.parsed < upstream_parsed:
+                outdated_declared_minima.append(
+                    f"min_version {declared.value} < 上游 {upstream.version}（{declared.manifest}）"
+                )
+
     fact.declared_minima.sort(key=lambda item: (item.value, item.manifest.as_posix()))
     fact.compile_refs.sort(
         key=lambda item: (
@@ -626,6 +695,8 @@ def _finish_fact(
         upstream=upstream,
         status=status,
         issues=unique_issues,
+        outdated_compile_refs=outdated_compile_refs,
+        outdated_declared_minima=outdated_declared_minima,
     )
 
 
@@ -675,6 +746,7 @@ def check_dependencies(
         target_root,
         registry,
         errors,
+        notes,
         ignored_packages,
         ignored_assemblies,
     )
@@ -722,11 +794,14 @@ def _render_upstream(item: DependencyRecord) -> list[str]:
         return ["上游版本：未登记 GitHub 仓库，未查询。"]
     if upstream.status == "ok" and upstream.version:
         kind = "GitHub Release" if upstream.source_kind == "release" else "GitHub 标签"
-        return [
+        lines = [
             f"上游版本：{upstream.version}（{kind}）",
             f"  来源 URL：{upstream.source_url or '未记录'}",
             f"  查询时间：{upstream.queried_at}",
         ]
+        if upstream.fallback_note:
+            lines.append(f"  回退说明：{upstream.fallback_note}")
+        return lines
     lines = ["上游版本：查询失败（unknown）", f"  查询时间：{upstream.queried_at}"]
     if upstream.error:
         lines.append(f"  失败原因：{upstream.error}")
@@ -735,6 +810,11 @@ def _render_upstream(item: DependencyRecord) -> list[str]:
 
 def _next_action(item: DependencyRecord) -> str:
     if item.status == "current":
+        if item.outdated_compile_refs:
+            return (
+                "本机安装版本不低于上游，但存在落后于上游的工程包引用；"
+                "先核对上游新版兼容性，再评估同步升级工程包版本与清单最低版本。"
+            )
         return "本机已知版本满足声明且不低于上游版本。继续核对目标游戏版本的兼容性。"
     if item.status == "update_available":
         version = item.upstream.version if item.upstream is not None else "上游版本"
@@ -833,6 +913,18 @@ def render_dependency_report(report: DependencyReport) -> str:
             else:
                 lines.append("  - 没有在配置的本机安装目录中找到")
             lines.extend(_render_upstream(item))
+            if item.outdated_compile_refs:
+                lines.append("工程引用对比：存在落后于上游的工程包引用")
+                lines.extend(f"  - {entry}" for entry in item.outdated_compile_refs)
+            elif (
+                item.upstream is not None
+                and item.upstream.status == "ok"
+                and any(ref.kind == "package" and ref.version for ref in item.compile_refs)
+            ):
+                lines.append("工程引用对比：带版本的工程包引用均不低于上游")
+            if item.outdated_declared_minima:
+                lines.append("清单声明对比：最低版本低于上游（如非刻意保留向下兼容，请评估是否同步提高）")
+                lines.extend(f"  - {entry}" for entry in item.outdated_declared_minima)
             if item.issues:
                 lines.append("注意：")
                 lines.extend(f"  - {issue}" for issue in item.issues)
@@ -846,6 +938,11 @@ def render_dependency_report(report: DependencyReport) -> str:
     elif any(item.status == "update_available" for item in report.dependencies):
         lines.append("")
         lines.append("总体结论：检查完成，发现可用更新。是否兼容目标游戏版本仍需 Agent 核对。")
+    elif any(item.outdated_compile_refs for item in report.dependencies):
+        lines.append("")
+        lines.append(
+            "总体结论：本机安装没有落后于上游，但存在落后于上游的工程包引用（NuGet），请核对是否升级工程包版本。"
+        )
     elif report.dependencies:
         lines.append("")
         lines.append("总体结论：检查完成，已知版本没有落后于上游。")

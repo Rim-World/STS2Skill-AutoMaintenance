@@ -51,8 +51,8 @@ def read_pck_index(pck_path: Path) -> PckArchive:
             if _read_exact(stream, 4) != b"GDPC":
                 raise PckError("不是 Godot PCK：文件头不是 GDPC。")
             pack_version = struct.unpack("<I", _read_exact(stream, 4))[0]
-            if pack_version < 3:
-                raise PckError(f"不支持的 PCK 格式版本：{pack_version}（需要 3）。")
+            if pack_version != 3:
+                raise PckError(f"不支持的 PCK 格式版本：{pack_version}（当前只支持 3）。")
             _read_exact(stream, 12)  # major / minor / patch
             _read_exact(stream, 4)  # flags
             file_base, dir_offset = struct.unpack("<QQ", _read_exact(stream, 16))
