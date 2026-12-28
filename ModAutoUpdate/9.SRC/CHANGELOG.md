@@ -22,6 +22,7 @@
 - 源码、`.dsh\skills\mod-auto-update`、`.agents\skills\mod-auto-update` 与 `10.OUTPUT/mod-auto-update-0.4.0-dev-r8.zip` 的 15 个文件逐字节一致；r8 包 51,887 字节，SHA-256 为 `D7528107F6A1DB6E37B32FD80673F53BB68A810D46909B9B48D0C6A34ADFC9E9`（日志 `092`）。
 - 双安装副本只读冒烟：`--version` 与 `snapshot check 0.115.0` 均通过（日志 `093`）。
 - 全部记录更新后，15 项规则测试与全量 72 项测试再次通过（日志 `097`、`098`）。
+- 修订提交 `6f01ec8fd999c6ddebac2da4f4cdb7218f03da5f` 经全套门禁通过（5.50 秒；106 个 Markdown、423 条相对链接、18 个 Python、2 个 JSON、1 个 PowerShell），日志 `100`。
 - 独立只读复核先后指出两处旧口径，修复后无剩余 P0、P1、P2；未运行游戏或真实副本。
 
 ### Note
