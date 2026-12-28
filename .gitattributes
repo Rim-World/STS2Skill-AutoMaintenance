@@ -1,0 +1,2 @@
+# 本地门禁入口由 sh 执行，固定 LF，避免 Windows 检出时破坏 shebang。
+ModAutoUpdate/8.TEST/CI-CD/pre-commit text eol=lf

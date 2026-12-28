@@ -1,0 +1,15 @@
+#!/bin/sh
+# 本地 pre-commit 入口。门禁逻辑见同目录 gate.py。
+
+SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+
+if command -v python >/dev/null 2>&1; then
+    exec python -B "$SCRIPT_DIR/gate.py"
+fi
+
+if command -v py >/dev/null 2>&1; then
+    exec py -3 -B "$SCRIPT_DIR/gate.py"
+fi
+
+echo "本地门禁：失败，未找到 Python 3。" >&2
+exit 1

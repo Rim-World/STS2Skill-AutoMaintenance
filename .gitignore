@@ -1,2 +1,29 @@
 # 根目录的仓库协作说明只保留在本机，不随仓库分发。
 /AGENTS.md
+
+# 本机机密、证书、工具工作痕迹与规则禁止上传的转储不进入版本库。
+.env
+.env.*
+PRIVACY/
+*.pem
+*.key
+*.pfx
+*.p12
+*.jks
+*.keystore
+*.kdbx
+.DS_Store
+.zcodeignore
+.workbuddy
+memory.raw
+*_dump.bin
+*_unpacked.bin
+*.odex
+*.oat
+*.vdex
+*.smali
+*.idb
+*.i64
+*.bndb
+*.dmp
+*.hprof

@@ -22,6 +22,10 @@
 
 初版只给事实和下一步，不自动改写 mod、不判断全部兼容性、不运行游戏。当前已通过 `TOOLS/scripts/sync-skill.ps1` 同步安装到双用户目录 `%USERPROFILE%\.dsh\skills\mod-auto-update` 与 `%USERPROFILE%\.agents\skills\mod-auto-update`，用户审阅前不把初版视为已完成实机验收。
 
+## 本地门禁
+
+仓库于 2026-12-29 启用本地 `pre-commit` 两档门禁：纯文档改动走快速检查，代码、脚本或配置改动走全套检查。门禁文件位于 [8.TEST/CI-CD](8.TEST/CI-CD/README.md)，不进入技能包；本轮未修改 `9.SRC/`、`0.4.0-dev r5` 候选包或双目录安装副本。
+
 ## 当前文档
 
 - [AutoUpdate 精简设计](1.PRD/007-精简设计.md)：现行设计，用一至两页说明定位、流程、工具和取舍。
