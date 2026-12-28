@@ -1,8 +1,8 @@
 # 最终输出产物
 
-本目录用于存放 AutoUpdate 构建后的可分发包。当前保存初版首轮候选包、r2、r3、r4、修复 F-01 至 F-09 后的 r5，以及补充每个目标版本的可运行副本准备、历史资料核对与审阅定级校准后的 r6。
+本目录用于存放 AutoUpdate 构建后的可分发包。当前保存首轮候选包、r2、r3、r4、r5、r6，以及补充建立副本时强制简单启动试运行后的 r7。
 
-> 最后更新：2026-12-29 05:53
+> 最后更新：2026-12-29 06:28
 
 | 放入时间 | 名称 | 版本号 | 大小 | 用途 |
 |---|---|---|---:|---|
@@ -11,15 +11,17 @@
 | 2026-12-25 03:52 | [mod-auto-update-0.4.0-dev-r3.zip](mod-auto-update-0.4.0-dev-r3.zip) | 0.4.0-dev | 40.5 KB | 上一修订候选包（统一初始环境准备，已由 r4 取代，保留用于追溯） |
 | 2026-12-25 05:36 | [mod-auto-update-0.4.0-dev-r4.zip](mod-auto-update-0.4.0-dev-r4.zip) | 0.4.0-dev | 43.3 KB | 上一修订候选包（补全两轮独立审阅、最终验证与独立文档收口，已由 r5 取代，保留用于追溯） |
 | 2026-12-25 22:15 | [mod-auto-update-0.4.0-dev-r5.zip](mod-auto-update-0.4.0-dev-r5.zip) | 0.4.0-dev | 48.4 KB | 上一修订候选包（修复 F-01 至 F-09，当前已由 r6 取代，保留用于追溯） |
-| 2026-12-29 05:53 | [mod-auto-update-0.4.0-dev-r6.zip](mod-auto-update-0.4.0-dev-r6.zip) | 0.4.0-dev | 50.1 KB | 当前修订候选包：每个目标版本都准备可运行副本（缺现成可用副本时按授权新建）、未启动副本复用与缺来源边界、历史资料核对与 P0/P1 定级校准；三个工具代码未变 |
+| 2026-12-29 05:53 | [mod-auto-update-0.4.0-dev-r6.zip](mod-auto-update-0.4.0-dev-r6.zip) | 0.4.0-dev | 50.1 KB | 上一修订候选包（每个目标版本准备可运行副本、历史资料核对与 P0/P1 定级校准；已由 r7 取代，保留用于追溯） |
+| 2026-12-29 06:28 | [mod-auto-update-0.4.0-dev-r7.zip](mod-auto-update-0.4.0-dev-r7.zip) | 0.4.0-dev | 50.9 KB | 当前修订候选包：建立副本时必须用 `nomods` 完成只验证副本自身的简单启动试运行；已有通过记录的副本直接复用，旧副本缺记录先在本副本补做；保留历史资料与 P0/P1 定级校准；三个工具代码未变 |
 
-首轮至 r4 压缩包均含 13 个文件；r5 与 r6 压缩包包含 15 个文件（`references/runtime-copy.md` 与 `references/review-and-report.md` 在内），根目录均为 `mod-auto-update/`，不含测试脚本、日志或字节码缓存。
+首轮至 r4 压缩包均含 13 个文件；r5 至 r7 压缩包包含 15 个文件（`references/runtime-copy.md` 与 `references/review-and-report.md` 在内），根目录均为 `mod-auto-update/`，不含测试脚本、日志或字节码缓存。
 
-- 当前 r6 候选包 51,300 字节，SHA-256：`BBC9B44247B432F0C33A430AA6FE6DD3C46E427DFB42B2F4801697C7D8304870`。它的 15 个文件与源码及双安装目录（`.dsh\skills`、`.agents\skills`）逐字节一致，核对见 `8.TEST/0.4.0-dev/logs/068-sync-install-and-package-r6.log`。
+- 当前 r7 候选包 52,097 字节，SHA-256：`6E0D97B06C66043329BD76C0C299B0C28675F94CE6440DF4C04C0EF212794A28`。它的 15 个文件与源码及双安装目录（`.dsh\skills`、`.agents\skills`）逐字节一致，核对见 `8.TEST/0.4.0-dev/logs/080-sync-install-and-package-r7.log`。
+- 上一 r6 候选包 51,300 字节，SHA-256：`BBC9B44247B432F0C33A430AA6FE6DD3C46E427DFB42B2F4801697C7D8304870`，未被覆盖或修改。
 - 上一 r5 候选包 49,545 字节，SHA-256：`C327430242CAF5A4D48AA70FBCE381EED770C473AB7647E4378A905E672905A4`，未被覆盖或修改。
 - 上一 r4 候选包 44,302 字节，SHA-256：`9B20EE20F4CDF2291AD6D9D2F22B0AFF463692EF2446776D49C558BCED4BBF75`，未被覆盖或修改。
 - 上一 r3 候选包 41,471 字节，SHA-256：`9B6A14F3157D4549D4F217ECD947D93EDB95FA1CF5C85BE4F7BB47C687F2C366`，未被覆盖或修改。
 - 上一 r2 候选包 41,290 字节，SHA-256：`54504845316BAA831913611D779F6732C65AD2CAEC3900D91492570125E4282E`，未被覆盖或修改。
 - 首轮候选包 39,474 字节，SHA-256：`CBD64EE0A30BBF002B672A07A5A4025271C41594D5B00794F1009D8E71EEDC25`，未被覆盖或修改。
 
-本机运行使用已安装的双用户级技能目录（`%USERPROFILE%\.dsh\skills\mod-auto-update` 与 `%USERPROFILE%\.agents\skills\mod-auto-update`），均已同步为 r6。这六个包都是开发候选，用户验收前不称为已验收成品。
+本机运行使用已安装的双用户级技能目录（`%USERPROFILE%\.dsh\skills\mod-auto-update` 与 `%USERPROFILE%\.agents\skills\mod-auto-update`），均已同步为 r7。这七个包都是开发候选，用户验收前不称为已验收成品。

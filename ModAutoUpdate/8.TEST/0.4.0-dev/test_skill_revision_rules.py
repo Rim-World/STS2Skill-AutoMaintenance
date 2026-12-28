@@ -85,20 +85,57 @@ class SkillRevisionTests(unittest.TestCase):
         self.assertNotIn("可运行副本只在本次需要", spec)
         self.assertNotIn("需要可运行副本时也必须先核对已有副本", spec)
 
-    def test_copy_reuse_and_missing_source_boundaries_are_defined(self) -> None:
+    def test_copy_creation_requires_simple_startup_trial(self) -> None:
+        skill = read(SKILL)
         runtime = read(RUNTIME)
         spec = read(AUTOUPDATE / "6.SPEC" / "010-初始环境准备契约.md")
-        self.assertIn("可复用条件以结构核对通过为准", runtime)
-        self.assertIn("尚未实际启动过", runtime)
-        self.assertIn("不得再复制第二份", runtime)
+
+        self.assertIn("建立副本时必须做一次简单启动试运行", skill)
+        self.assertIn("已有通过记录的直接复用，不重复试运行", skill)
+        self.assertIn("nomods", skill)
+        self.assertIn("不加载任何本地或工坊 mod", skill)
+        self.assertIn("简单启动试运行同样必须先检查进程占用", skill)
+        self.assertIn("旧副本存档降级确认规则", skill)
+        self.assertIn("建立副本时必须完成结构核对和一次简单启动试运行", runtime)
+        self.assertIn("只验证副本本身能启动", runtime)
+        self.assertIn("nomods", runtime)
+        self.assertIn("不加载任何本地或工坊 mod", runtime)
+        self.assertIn("不运行 AutoSlayer、卡牌或对局测试", runtime)
+        self.assertIn("该标注不跳过副本的简单启动试运行", runtime)
+        self.assertIn("简单启动试运行也属于启动", runtime)
+        self.assertIn("必须先检查游戏进程或其他 Agent 是否占用目标副本", runtime)
+        self.assertIn("必须先向用户提示存档降级写回风险并确认", runtime)
+        self.assertIn("关闭自己启动的进程", runtime)
+        self.assertIn("清理临时启动参数", runtime)
+        self.assertIn("结构核对和简单启动试运行均通过", clause(spec, "SP-226a"))
+        self.assertIn("简单启动试运行", clause(spec, "SP-224"))
+        self.assertIn("nomods", clause(spec, "SP-224"))
+        self.assertIn("nomods", clause(spec, "SP-226a"))
+        sp225 = clause(spec, "SP-225")
+        self.assertIn("简单启动试运行", sp225)
+        self.assertIn("降级写回风险并确认", sp225)
+
+    def test_unstarted_existing_copy_is_tested_originally_before_reuse(self) -> None:
+        runtime = read(RUNTIME)
+        spec = read(AUTOUPDATE / "6.SPEC" / "010-初始环境准备契约.md")
+
+        self.assertIn("目标版本尚不存在同版本副本目录时", runtime)
+        self.assertIn("已有同版本副本只有结构核对、没有启动验证记录时", runtime)
+        self.assertIn("先在本副本补做一次简单启动试运行", runtime)
+        self.assertIn("通过后直接复用，不得另建一份", runtime)
+        self.assertIn("已有通过记录的直接复用，不重复试运行", runtime)
         self.assertIn("缺少同版本完整来源", runtime)
         self.assertIn("请用户提供或安装", runtime)
         self.assertIn("不得用相邻版本", runtime)
 
         sp226a = clause(spec, "SP-226a")
-        self.assertIn("结构核对通过", sp226a)
-        self.assertIn("尚未实际启动过", sp226a)
-        self.assertIn("不得再复制第二份", sp226a)
+        self.assertIn("结构核对和简单启动试运行均通过", sp226a)
+        self.assertIn("先在本副本补做", sp226a)
+        self.assertIn("不得另建", sp226a)
+        self.assertIn("不重复试运行", sp226a)
+        sp220 = clause(spec, "SP-220")
+        self.assertIn("尚不存在同版本副本目录时", sp220)
+        self.assertIn("已有同版本目录但只有结构核对时按 SP-226a 补做，不得另建", sp220)
         sp226b = clause(spec, "SP-226b")
         self.assertIn("记录阻塞", sp226b)
         self.assertIn("请用户提供或安装", sp226b)
@@ -175,6 +212,12 @@ class SkillRevisionTests(unittest.TestCase):
             "需要时也先检查已有副本",
             "按需核对",
             "是按需步骤",
+            "尚未实际启动过",
+            "未启动过的副本仍是已核实的可复用副本",
+            "待启动验证",
+            "只代表「副本已准备",
+            "建立或首次复用",
+            "初版只给事实和下一步，不自动改写 mod、不判断全部兼容性、不运行游戏",
         )
         for path in current_docs:
             content = read(path)
@@ -192,20 +235,30 @@ class SkillRevisionTests(unittest.TestCase):
     def test_historical_rule_notes_are_not_marked_current(self) -> None:
         historical = read(AUTOUPDATE / "3.DOCS" / "007-T-初始环境准备归并核验.md")
         docs_index = read(AUTOUPDATE / "3.DOCS" / "DOCS.md")
+        later_report = read(AUTOUPDATE / "3.DOCS" / "013-T-运行副本与审阅规则修订核验.md")
+        later_cases = read(AUTOUPDATE / "8.TEST" / "0.4.0-dev" / "TEST_CASES-05.md")
         self.assertIn("不再作为现行规则", historical)
         self.assertIn("已被", historical)
         self.assertIn("历史核验", docs_index)
+        self.assertIn("015-S", later_report)
+        self.assertIn("TEST_CASES-06", later_cases)
 
-    def test_latest_changelog_and_output_describe_r6(self) -> None:
+    def test_latest_changelog_and_output_describe_r7(self) -> None:
         changelog = read(AUTOUPDATE / "9.SRC" / "CHANGELOG.md")
         latest = changelog.split("## [", 1)[1].split("\n## [", 1)[0]
-        self.assertIn("修订 6", latest)
+        self.assertIn("修订 7", latest)
         self.assertIn("每个目标版本", latest)
-        self.assertIn("SP-226a", latest)
+        self.assertIn("简单启动试运行", latest)
+        self.assertIn("nomods", latest)
         output = read(AUTOUPDATE / "10.OUTPUT" / "OUTPUT.md")
-        self.assertIn("mod-auto-update-0.4.0-dev-r6.zip", output)
-        self.assertIn("均已同步为 r6", output)
-        self.assertNotIn("当前 r5 候选包", output)
+        self.assertIn("mod-auto-update-0.4.0-dev-r7.zip", output)
+        self.assertIn("均已同步为 r7", output)
+        self.assertNotIn("当前 r6 候选包", output)
+        design = read(AUTOUPDATE / "1.PRD" / "007-精简设计.md")
+        self.assertIn("当前修订候选 r7", design)
+        readme = read(AUTOUPDATE / "README.md")
+        self.assertIn("nomods", readme)
+        self.assertIn("不自动启动游戏", readme)
 
     def test_evidence_report_distinguishes_workshop_and_ritsulib(self) -> None:
         self.assertTrue(EVIDENCE.is_file(), f"缺少证据报告：{EVIDENCE}")
@@ -247,8 +300,8 @@ class SkillRevisionTests(unittest.TestCase):
                 for name, data in expected.items():
                     self.assertEqual(installed[name], data, name)
 
-    def test_r6_package_matches_skill_source(self) -> None:
-        package = AUTOUPDATE / "10.OUTPUT" / "mod-auto-update-0.4.0-dev-r6.zip"
+    def test_r7_package_matches_skill_source(self) -> None:
+        package = AUTOUPDATE / "10.OUTPUT" / "mod-auto-update-0.4.0-dev-r7.zip"
         self.assertTrue(package.is_file(), f"缺少候选包：{package}")
         expected = source_files()
         with ZipFile(package) as archive:
