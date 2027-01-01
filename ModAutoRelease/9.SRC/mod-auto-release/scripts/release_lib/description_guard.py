@@ -17,7 +17,7 @@ from . import __version__
 from .errors import DescriptionUsageError
 
 STATE_VERSION = 1
-MAX_CHANGED_DIGITS = 10
+MAX_CHANGED_DIGITS = 20
 STATE_DIR_NAME = "mod-auto-release"
 
 

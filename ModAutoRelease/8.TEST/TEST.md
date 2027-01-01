@@ -2,7 +2,7 @@
 
 本目录登记 ModAutoRelease 开发过程中的测试用例、测试脚本与日志。测试日志与临时工作目录含本机路径，已被 `.gitignore` 排除，只保留在本机。
 
-> 最后更新：2027-01-01 21:24
+> 最后更新：2027-01-01 21:51
 
 ## 0.1.0-dev
 
@@ -35,3 +35,27 @@
 | `logs/011-skill-rules-r2.log` | 2027-01-01 21:19 | 否 | 1.2 | r2 安装后技能规则测试通过 | 是 |
 | `logs/012-all-tests-r2.log` | 2027-01-01 21:20 | 否 | 7.7 | 最终 65 项回归全部通过，四个脚本退出码为 0 | 是 |
 | `logs/013-real-release-revert-synchronize-modroot.log` | 2027-01-01 21:24 | 否 | 0.8 | 用 `--mod-root` 自动推断仓库再次只读核对 RevertSynchronize：通过；目标仓库干净 | 是 |
+
+## 0.2.0-dev
+
+| 文件名 | 创建时间 | 是否清理 | 文件大小（KB） | 用途 | 引用和复用 |
+|---|---|---|---:|---|---|
+| `TEST_CASES-01.md` | 2027-01-01 21:44 | 否 | 2.2 | 20 字节、README 不备份、显式调用授权替换的失败方式与验收基准 | 是 |
+| `support.py` | 2027-01-01 21:44 | 否 | 1.2 | 测试共用路径与命令行调用 | 是 |
+| `release_assets_helper.py` | 2027-01-01 21:44 | 否 | 0.4 | 导入并测试 Release 资产选择函数 | 是 |
+| `test_description_guard.py` | 2027-01-01 21:44 | 否 | 7.6 | description 20 字节边界、非数字与非 `.md` 拒绝（16 项） | 是 |
+| `test_readme_check.py` | 2027-01-01 21:44 | 否 | 7.2 | README 结构检查回归（16 项） | 是 |
+| `test_release_package.py` | 2027-01-01 21:44 | 否 | 11.8 | 发布包布局、内容、安全与打包回归（23 项） | 是 |
+| `test_skill_rules.py` | 2027-01-01 21:44 | 否 | 6.5 | 手动调用头部、新规则文本、安装副本与 0.2.0-dev r1 包一致性（10 项） | 是 |
+| `logs/001-baseline-test_description_guard.log` | 2027-01-01 21:45 | 否 | 3.9 | 实现前失败基线：20 字节边界 2 项失败 | 是 |
+| `logs/001-baseline-test_readme_check.log` | 2027-01-01 21:45 | 否 | 2.1 | 实现前回归：README 检查 16 项通过 | 是 |
+| `logs/001-baseline-test_release_package.log` | 2027-01-01 21:45 | 否 | 2.7 | 实现前回归：发布包 23 项通过 | 是 |
+| `logs/001-baseline-test_skill_rules.log` | 2027-01-01 21:45 | 否 | 40.6 | 实现前失败基线：技能规则 10 项失败 | 是 |
+| `logs/002-core-test_description_guard.log` | 2027-01-01 21:47 | 否 | 1.9 | 修改护栏后 description 16 项通过 | 是 |
+| `logs/002-core-test_readme_check.log` | 2027-01-01 21:47 | 否 | 2.0 | 修改后 README 检查 16 项通过 | 是 |
+| `logs/002-core-test_release_package.log` | 2027-01-01 21:47 | 否 | 2.6 | 修改后发布包测试 23 项通过 | 是 |
+| `logs/003-install-package-0.2.0-dev-r1.log` | 2027-01-01 21:47 | 否 | 0.7 | 双目录安装与 0.2.0-dev r1 打包一致 | 是 |
+| `logs/004-skill-rules.log` | 2027-01-01 21:47 | 否 | 1.2 | 安装打包后技能规则 10 项通过 | 是 |
+| `logs/005-all-tests.log` | 2027-01-01 21:48 | 否 | 7.7 | 全量 65 项回归全部通过，四个退出码为 0 | 是 |
+| `logs/006-real-release-revert-synchronize.log` | 2027-01-01 21:48 | 否 | 1.1 | 新版本在线只读核对：下载返回 HTTP 502，退出码 2 | 是 |
+| `logs/007-real-release-revert-synchronize-retry.log` | 2027-01-01 21:49 | 否 | 1.1 | 再次在线只读核对：仍为 HTTP 502，退出码 2 | 是 |

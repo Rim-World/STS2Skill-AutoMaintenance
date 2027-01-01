@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 
 from . import __version__
+from .description_guard import MAX_CHANGED_DIGITS
 from .description_guard import check as description_check
 from .description_guard import snapshot as description_snapshot
 from .errors import ReleaseUsageError
@@ -85,7 +86,7 @@ def _handle_description(args: argparse.Namespace) -> int:
         else:
             digits_flag = "是" if report.digits_only else "否"
             print(
-                f"- description/{report.relative_path}：改动 {report.changed_digits} 字节（上限 10），仅数字：{digits_flag}"
+                f"- description/{report.relative_path}：改动 {report.changed_digits} 字节（上限 {MAX_CHANGED_DIGITS}），仅数字：{digits_flag}"
             )
     if result.passed:
         print("结果：通过")

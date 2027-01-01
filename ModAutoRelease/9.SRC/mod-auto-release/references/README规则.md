@@ -38,6 +38,8 @@ README 面向 GitHub 读者，description 面向 Steam 创意工坊。README 的
 
 标题之外的介绍内容按对应语言 description 组织。可以把 description 的小节改成 README 的层级，也可以修正语句衔接，但不得改变事实。
 
+重写 README 时直接覆盖现有 `README.md` 与 `README.en.md`，不生成备份文件或其他旧版副本。被删除的旧内容从目标仓库的 git 历史查看。
+
 ## 四类补充内容
 
 ### 仓库结构
