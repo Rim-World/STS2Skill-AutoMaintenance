@@ -1,5 +1,7 @@
 # 目标仓库试跑与 DSH 调用核验
 
+> 2027-01-02 更正：目标仓库实际已有本地仓库 `%USERPROFILE%\Desktop\Mod\STS2Mod-角色mod屏蔽`。当时按 GitHub 仓库名尝试新建克隆，没有找到并使用该本地仓库，导致 README 只出现在远端而 SourceTree 停留在旧提交。后续同步、回收站清理与技能规则补充见 [004-T](004-T-本地仓库同步与技能背景修订核验.md)。
+
 | 项目 | 内容 |
 |---|---|
 | 类型 | T，任务执行与核验记录 |
@@ -33,7 +35,7 @@
 - 依据两份最新 description 重写中文 `README.md`（8,509 字节）并新增英文 `README.en.md`（9,745 字节）；两个文件顶部互链，包含四个固定的中英文补充章节，安装布局以已安装副本和修复后的发布包为准。
 - `release.py readme check` 对两个文件检查通过，退出码 0。旧的版本说明、验证状态表、历史限制和更新日志均未保留；README 只使用 description 内容和四类仓库事实。
 - 通过 GitHub Git Data API 创建提交 `c5fd346e409bc05d8e8f582016b42af4eea98887`，修改 `README.md`、新增 `README.en.md`。远端读取文件哈希与本地一致：中文 `BEF35389D5B3C649FA97E31B697A3290D73342B8370EEA71174B90D09406260D`，英文 `E7E70EBA62399B4AFD3DC568A47FBCCFEA916F1F30F688F1A580D81AAD940BCB`。
-- 仓库完整克隆的长时传输停在零字节 pack，codeload 归档 180 秒只收到约 2.3 MB；本次用 GitHub API 与 raw 读取所需文件、用 Git Data API 提交，没有完成完整本地克隆。目标仓库只有这两个 README 文件发生变化。
+- 当次按 GitHub 仓库名尝试新建本地克隆，长时传输停在零字节 pack，codeload 归档在 180 秒只收到约 2.3 MB；随后用 GitHub API 与 raw 读取所需文件，并用 Git Data API 提交。当次没有识别用户已有的本地仓库，这是流程失误；2027-01-02 已对该已有仓库执行快进同步并在 SourceTree 核对。远端只有这两个 README 文件发生变化。
 
 ### 3.2 description 中发现但未修改的问题
 

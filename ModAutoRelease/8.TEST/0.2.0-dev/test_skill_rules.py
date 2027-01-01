@@ -63,6 +63,31 @@ class SkillRuleTests(unittest.TestCase):
         self.assertIn("release check", text)
         self.assertIn("已安装", text)
 
+    def test_existing_local_repo_is_the_submission_entry(self) -> None:
+        text = read_skill_text("SKILL.md")
+        for needle in (
+            "已有本地仓库",
+            "本地目录名可以与 GitHub 仓库名不同",
+            "STS2Mod-Character-Mod-Isolation",
+            "STS2Mod-角色mod屏蔽",
+            "不需要重新克隆",
+            "不得另建克隆",
+            "git status --short --branch",
+            "git remote -v",
+            "git fetch origin",
+            "--ff-only",
+            "不得覆盖、重置或丢弃",
+            "不得用 GitHub API",
+            "git commit",
+            "git push",
+        ):
+            with self.subTest(needle=needle):
+                self.assertIn(needle, text)
+        readme_rule = read_skill_text("references/README规则.md")
+        for needle in ("已有本地仓库", "仓库根目录", "提交并推送"):
+            with self.subTest(relative="references/README规则.md", needle=needle):
+                self.assertIn(needle, readme_rule)
+
     def test_description_rule_stays_minimal(self) -> None:
         text = read_skill_text("references/description规则.md")
         self.assertIn("只修改", text)
@@ -148,7 +173,7 @@ class SkillRuleTests(unittest.TestCase):
                 self.assertEqual(files, installed)
 
     def test_package_matches_source(self) -> None:
-        package = PROJECT_ROOT / "10.OUTPUT" / "mod-auto-release-0.2.0-dev-r2.zip"
+        package = PROJECT_ROOT / "10.OUTPUT" / "mod-auto-release-0.2.0-dev-r3.zip"
         self.assertTrue(package.is_file(), f"缺少候选包：{package}")
         expected = {
             p.relative_to(SKILL_SOURCE).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()

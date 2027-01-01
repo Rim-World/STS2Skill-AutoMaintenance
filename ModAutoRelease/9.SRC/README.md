@@ -26,6 +26,8 @@
 
 技能包只包含 `mod-auto-release/` 下的 12 个源码文件，不含测试、日志、缓存或本机路径配置。
 
+技能入口要求使用目标 mod 已有的本地 Git 仓库：按 `origin` 地址定位，修改前检查并快进，存在本地改动或分叉时保留并报告；description 与 README 直接在该仓库修改，通过检查后正常提交并推送。已有本地仓库时不得另建克隆或整仓下载，也不得用 GitHub API 绕过本地仓库；GitHub Release 资产仍由 `gh` 核对或替换。
+
 ## 依赖与适用环境
 
 - Windows；本机 Python 3.10 及以上（本机为 3.14.7）。
@@ -64,7 +66,7 @@
 
 ## 测试
 
-测试位于 `8.TEST/0.2.0-dev/`，共 65 项：
+测试位于 `8.TEST/0.2.0-dev/`，共 66 项：
 
 ```powershell
 python -B 8.TEST/0.2.0-dev/test_description_guard.py -v
@@ -79,7 +81,7 @@ python -B 8.TEST/0.2.0-dev/test_skill_rules.py -v
 
 ```powershell
 powershell -NoProfile -File TOOLS/scripts/sync-skill.ps1
-powershell -NoProfile -File TOOLS/scripts/sync-skill.ps1 -ZipOutputPath "C:\...\ModAutoRelease\10.OUTPUT\mod-auto-release-0.2.0-dev-r2.zip"
+powershell -NoProfile -File TOOLS/scripts/sync-skill.ps1 -ZipOutputPath "C:\...\ModAutoRelease\10.OUTPUT\mod-auto-release-0.2.0-dev-r3.zip"
 ```
 
 脚本会清理安装目录中源码已不存在的多余文件（进入回收站），并用 SHA-256 校验安装目录与压缩包。已存在的 zip 路径会被拒绝。

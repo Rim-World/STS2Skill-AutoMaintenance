@@ -2,7 +2,7 @@
 
 本目录登记 ModAutoRelease 开发过程中的测试用例、测试脚本与日志。测试日志与临时工作目录含本机路径，已被 `.gitignore` 排除，只保留在本机。
 
-> 最后更新：2027-01-01 22:47
+> 最后更新：2027-01-02 00:25
 
 ## 0.1.0-dev
 
@@ -47,7 +47,8 @@
 | `test_description_guard.py` | 2027-01-01 21:44 | 否 | 7.6 | description 20 字节边界、非数字与非 `.md` 拒绝（16 项） | 是 |
 | `test_readme_check.py` | 2027-01-01 21:44 | 否 | 7.2 | README 结构检查回归（16 项） | 是 |
 | `test_release_package.py` | 2027-01-01 21:44 | 否 | 11.8 | 发布包布局、内容、安全与打包回归（23 项） | 是 |
-| `test_skill_rules.py` | 2027-01-01 21:44 | 否 | 6.6 | 手动调用头部、DSH 入口说明、规则文本、安装副本与 0.2.0-dev r2 包一致性（10 项） | 是 |
+| `TEST_CASES-03.md` | 2027-01-02 00:18 | 否 | 1.5 | 已有本地仓库背景、快进同步、保留本地改动、正常提交推送与清理要求 | 是 |
+| `test_skill_rules.py` | 2027-01-01 21:44 | 否 | 7.6 | 手动调用头部、DSH 入口说明、已有本地仓库规则、安装副本与 0.2.0-dev r3 包一致性（11 项） | 是 |
 | `logs/001-baseline-test_description_guard.log` | 2027-01-01 21:45 | 否 | 3.9 | 实现前失败基线：20 字节边界 2 项失败 | 是 |
 | `logs/001-baseline-test_readme_check.log` | 2027-01-01 21:45 | 否 | 2.1 | 实现前回归：README 检查 16 项通过 | 是 |
 | `logs/001-baseline-test_release_package.log` | 2027-01-01 21:45 | 否 | 2.7 | 实现前回归：发布包 23 项通过 | 是 |
@@ -73,3 +74,17 @@
 | `logs/018-release-package-r2-final.log` | 2027-01-01 22:46 | 否 | 2.7 | 最终发布包与资产选择回归 23 项通过 | 是 |
 | `logs/019-skill-rules-r2-final.log` | 2027-01-01 22:46 | 否 | 1.3 | 最终技能规则与 r2 安装包一致性测试 10 项通过 | 是 |
 | `logs/020-skill-rules-r2-after-backfill.log` | 2027-01-01 22:52 | 否 | 1.2 | 回填提交编号与验证记录后 10 项规则测试通过 | 是 |
+| `logs/021-skill-local-repo-r3-first-fail.log` | 2027-01-02 00:15 | 否 | 109.4 | r3 规则测试失败基线：本地仓库背景断言与 r3 包检查未通过 | 是 |
+| `logs/022-install-package-0.2.0-dev-r3.log` | 2027-01-02 00:16 | 否 | 0.7 | 双目录安装与 0.2.0-dev r3 包 12 个文件逐字节一致 | 是 |
+| `logs/023-skill-rules-r3-pass.log` | 2027-01-02 00:17 | 否 | 10.7 | 首次复跑：仅中文措辞断言失败，记录后修正测试 | 是 |
+| `logs/024-skill-rules-r3-pass.log` | 2027-01-02 00:17 | 否 | 1.4 | 改为检查 `git commit` 与 `git push` 后 11 项通过 | 是 |
+| `logs/025-description-guard-r3-final.log` | 2027-01-02 00:18 | 否 | 1.9 | 最终 description 护栏回归 16 项通过 | 是 |
+| `logs/026-readme-check-r3-final.log` | 2027-01-02 00:18 | 否 | 2.1 | 最终 README 结构检查回归 16 项通过 | 是 |
+| `logs/027-release-package-r3-final.log` | 2027-01-02 00:18 | 否 | 2.7 | 最终发布包与资产选择回归 23 项通过 | 是 |
+| `logs/028-skill-rules-r3-final.log` | 2027-01-02 00:18 | 否 | 1.4 | 最终本地仓库规则、技能规则与 r3 安装包一致性 11 项通过 | 是 |
+| `logs/029-target-local-repo-readme-check.log` | 2027-01-02 00:18 | 否 | 0.4 | 真实本地仓库状态、提交值与 README 检查通过 | 是 |
+| `logs/030-install-package-0.2.0-dev-r3-clean.log` | 2027-01-02 00:25 | 否 | 0.7 | 改用 `%USERPROFILE%` 后重装并生成最终 r3 包，12 个文件逐字节一致 | 是 |
+| `logs/031-description-guard-r3-final2.log` | 2027-01-02 00:26 | 否 | 1.9 | 最终 r3 的 description 护栏回归 16 项通过 | 是 |
+| `logs/032-readme-check-r3-final2.log` | 2027-01-02 00:26 | 否 | 2.1 | 最终 r3 的 README 结构检查回归 16 项通过 | 是 |
+| `logs/033-release-package-r3-final2.log` | 2027-01-02 00:26 | 否 | 2.7 | 最终 r3 的发布包与资产选择回归 23 项通过 | 是 |
+| `logs/034-skill-rules-r3-final2.log` | 2027-01-02 00:26 | 否 | 1.4 | 最终 r3 的本地仓库规则、技能规则与安装包一致性 11 项通过 | 是 |
