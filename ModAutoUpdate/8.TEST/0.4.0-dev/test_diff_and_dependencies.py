@@ -110,6 +110,7 @@ class DiffTests(unittest.TestCase):
             errors="replace",
             env=env,
             cwd=str(cwd or AUTOUPDATE_DIR),
+            check=False,
         )
 
     def make_snapshot(
@@ -442,6 +443,7 @@ class DependencyTests(unittest.TestCase):
             errors="replace",
             env=env,
             cwd=str(cwd or AUTOUPDATE_DIR),
+            check=False,
         )
 
     def write_manifest(

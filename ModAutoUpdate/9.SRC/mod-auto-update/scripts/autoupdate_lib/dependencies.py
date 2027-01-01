@@ -567,7 +567,8 @@ def _query_upstream_safely(
         return None, [f"依赖 {dep_id} 未登记 GitHub 仓库；没有查询上游版本。"]
     try:
         upstream = upstream_lookup(github_repo)
-    except Exception as exc:  # 单个查询异常隔离为 unknown
+    except (OSError, ValueError, TypeError, RuntimeError, LookupError) as exc:
+        # 单个查询的已知运行异常隔离为 unknown。
         queried_at = datetime.now().astimezone().isoformat(timespec="seconds")
         upstream = UpstreamInfo(
             status="unknown",

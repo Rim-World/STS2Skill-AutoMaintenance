@@ -2,7 +2,7 @@
 
 本目录登记 ModAutoRelease 开发过程中的测试用例、测试脚本与日志。测试日志与临时工作目录含本机路径，已被 `.gitignore` 排除，只保留在本机。
 
-> 最后更新：2027-01-01 21:51
+> 最后更新：2027-01-01 22:47
 
 ## 0.1.0-dev
 
@@ -41,12 +41,13 @@
 | 文件名 | 创建时间 | 是否清理 | 文件大小（KB） | 用途 | 引用和复用 |
 |---|---|---|---:|---|---|
 | `TEST_CASES-01.md` | 2027-01-01 21:44 | 否 | 2.2 | 20 字节、README 不备份、显式调用授权替换的失败方式与验收基准 | 是 |
+| `TEST_CASES-02.md` | 2027-01-01 22:44 | 否 | 1.7 | DSH 手动调用、r2 包与真实发布包修复的失败方式与验收基准 | 是 |
 | `support.py` | 2027-01-01 21:44 | 否 | 1.2 | 测试共用路径与命令行调用 | 是 |
 | `release_assets_helper.py` | 2027-01-01 21:44 | 否 | 0.4 | 导入并测试 Release 资产选择函数 | 是 |
 | `test_description_guard.py` | 2027-01-01 21:44 | 否 | 7.6 | description 20 字节边界、非数字与非 `.md` 拒绝（16 项） | 是 |
 | `test_readme_check.py` | 2027-01-01 21:44 | 否 | 7.2 | README 结构检查回归（16 项） | 是 |
 | `test_release_package.py` | 2027-01-01 21:44 | 否 | 11.8 | 发布包布局、内容、安全与打包回归（23 项） | 是 |
-| `test_skill_rules.py` | 2027-01-01 21:44 | 否 | 6.5 | 手动调用头部、新规则文本、安装副本与 0.2.0-dev r1 包一致性（10 项） | 是 |
+| `test_skill_rules.py` | 2027-01-01 21:44 | 否 | 6.6 | 手动调用头部、DSH 入口说明、规则文本、安装副本与 0.2.0-dev r2 包一致性（10 项） | 是 |
 | `logs/001-baseline-test_description_guard.log` | 2027-01-01 21:45 | 否 | 3.9 | 实现前失败基线：20 字节边界 2 项失败 | 是 |
 | `logs/001-baseline-test_readme_check.log` | 2027-01-01 21:45 | 否 | 2.1 | 实现前回归：README 检查 16 项通过 | 是 |
 | `logs/001-baseline-test_release_package.log` | 2027-01-01 21:45 | 否 | 2.7 | 实现前回归：发布包 23 项通过 | 是 |
@@ -59,3 +60,15 @@
 | `logs/005-all-tests.log` | 2027-01-01 21:48 | 否 | 7.7 | 全量 65 项回归全部通过，四个退出码为 0 | 是 |
 | `logs/006-real-release-revert-synchronize.log` | 2027-01-01 21:48 | 否 | 1.1 | 新版本在线只读核对：下载返回 HTTP 502，退出码 2 | 是 |
 | `logs/007-real-release-revert-synchronize-retry.log` | 2027-01-01 21:49 | 否 | 1.1 | 再次在线只读核对：仍为 HTTP 502，退出码 2 | 是 |
+| `logs/008-target-release-check-online.log` | 2027-01-01 22:31 | 否 | 1.1 | 目标仓库 v0.5.8 在线核对：下载成功，因散文件布局失败 | 是 |
+| `logs/009-target-readme-check.log` | 2027-01-01 22:32 | 否 | 0.5 | 目标仓库 description 未改动、双语 README 结构检查通过 | 是 |
+| `logs/010-target-release-repair.log` | 2027-01-01 22:34 | 否 | 1.3 | 目标仓库同名修复包生成、离线核对与 gh --clobber 上传成功 | 是 |
+| `logs/011-target-release-recheck.log` | 2027-01-01 22:34 | 否 | 1.3 | 远端资产元数据确认更新，在线复核 4 个文件逐字节一致 | 是 |
+| `logs/012-target-readme-publish.log` | 2027-01-01 22:36 | 否 | 0.7 | 目标 README 通过 Git Data API 提交，远端提交 c5fd346 | 是 |
+| `logs/013-skill-rules-r2-first-fail.log` | 2027-01-01 22:38 | 否 | 11.5 | r2 规则测试基线：10 项中 5 项失败 | 是 |
+| `logs/014-install-package-0.2.0-dev-r2.log` | 2027-01-01 22:39 | 否 | 0.7 | 双目录安装与 0.2.0-dev r2 包 12 个文件逐字节一致 | 是 |
+| `logs/015-skill-rules-r2-pass.log` | 2027-01-01 22:39 | 否 | 1.2 | 完成 r2 安装和 DSH 声明后技能规则 10 项通过 | 是 |
+| `logs/016-description-guard-r2-final.log` | 2027-01-01 22:46 | 否 | 1.9 | 最终 description 护栏回归 16 项通过 | 是 |
+| `logs/017-readme-check-r2-final.log` | 2027-01-01 22:46 | 否 | 2.1 | 最终 README 结构检查回归 16 项通过 | 是 |
+| `logs/018-release-package-r2-final.log` | 2027-01-01 22:46 | 否 | 2.7 | 最终发布包与资产选择回归 23 项通过 | 是 |
+| `logs/019-skill-rules-r2-final.log` | 2027-01-01 22:46 | 否 | 1.3 | 最终技能规则与 r2 安装包一致性测试 10 项通过 | 是 |

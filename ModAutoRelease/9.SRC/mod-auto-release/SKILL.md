@@ -2,11 +2,12 @@
 name: mod-auto-release
 description: 仅由用户手动调用的《杀戮尖塔 2》mod 发布技能：最小修改中英文创意工坊描述中的适配版本号，更新双语 README，并核对 GitHub 发布压缩包与本机已安装 mod 一致。
 disable-model-invocation: true
+user-invocable: true
 ---
 
 # ModAutoRelease：《杀戮尖塔 2》mod 发布
 
-本技能只允许用户显式调用，模型不得自动触发。模型技能目录不提供本技能；只能在用户点名调用后使用。
+本技能只允许用户显式调用，模型不得自动触发。模型技能目录不提供本技能；在 DSH 中直接输入 `/mod-auto-release` 调用，未出现在模型技能目录属于设计行为。只能在用户点名调用后使用。
 
 本技能服务本人的发布流程：修改 `description/` 中的适配游戏版本号，按 description 更新 GitHub 的中英文 README，核对 GitHub Release 上的 mod 压缩包。技能不负责制作 mod、构建 mod、启动游戏或上传 Steam 创意工坊；也不提供通用环境适配。
 

@@ -1,0 +1,10 @@
+[MAIN]
+# 门禁只在暂存快照中运行，不写持久缓存。
+persistent = no
+jobs = 1
+
+[MESSAGES CONTROL]
+# 当前阻断基线：错误、警告、行尾空白与末尾换行。
+# 文档字符串、命名、复杂度拆分等纯风格规则不纳入门禁。
+disable = all
+enable = E,W,C0303,C0304

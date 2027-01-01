@@ -129,6 +129,7 @@ def run_command(
             encoding="utf-8",
             errors="replace",
             timeout=timeout,
+            check=False,
         )
     except FileNotFoundError as exc:
         raise GateFailure(f"找不到命令：{args[0]}") from exc
@@ -397,30 +398,81 @@ def check_markdown_links(snapshot: Path) -> bool:
     return True
 
 
-def lint_python(rel: str, path: Path, errors: list[str]) -> None:
-    raw = path.read_bytes()
-    if b"\x00" in raw:
-        errors.append(f"{rel}：Python 源码含 NUL 字节")
-        return
+def run_pylint(
+    snapshot: Path,
+    relative_paths: list[str],
+) -> tuple[int, list[str]]:
+    """对暂存快照中的 Python 文件运行项目配置的 Pylint。"""
+
+    config = snapshot / ".pylintrc"
+    if not config.is_file():
+        return 0, [
+            "Pylint 配置缺失：暂存快照缺少 .pylintrc，"
+            "无法执行 Python 静态检查"
+        ]
+    if not relative_paths:
+        return 0, []
+    env = os.environ.copy()
+    env["PYTHONDONTWRITEBYTECODE"] = "1"
+    env["PYTHONUTF8"] = "1"
     try:
-        source = raw.decode("utf-8-sig")
-    except UnicodeDecodeError as exc:
-        errors.append(f"{rel}：不是合法 UTF-8（{exc}）")
-        return
-    for lineno, line in enumerate(source.splitlines(), start=1):
-        leading = line[: len(line) - len(line.lstrip(" \t"))]
-        if "\t" in leading:
-            errors.append(f"{rel}:{lineno}：Python 缩进含制表符")
-        if line != line.rstrip(" \t"):
-            errors.append(f"{rel}:{lineno}：Python 行尾有空白")
-    if source and not source.endswith("\n"):
-        errors.append(f"{rel}：Python 文件末尾缺少换行")
+        completed = run_command(
+            [
+                sys.executable,
+                "-B",
+                "-m",
+                "pylint",
+                "--rcfile",
+                str(config),
+                "--output-format=json2",
+                "--reports=n",
+                "--score=n",
+                "--persistent=n",
+                "--jobs=1",
+                "--",
+                *relative_paths,
+            ],
+            cwd=snapshot,
+            env=env,
+            timeout=180,
+        )
+    except GateFailure as exc:
+        return 0, [f"Pylint 无法运行：{exc}"]
+    stdout = completed.stdout.strip()
+    detail = (completed.stderr or completed.stdout).strip()
+    if not stdout:
+        message = detail.splitlines()[0] if detail else f"退出码 {completed.returncode}"
+        return 0, [f"Pylint 没有返回诊断数据：{message}"]
     try:
-        compile(source, rel, "exec", dont_inherit=True)
-    except (SyntaxError, ValueError) as exc:
-        line_no = getattr(exc, "lineno", None)
-        where = f"{rel}:{line_no}" if line_no else rel
-        errors.append(f"{where}：Python 语法错误（{exc.msg if isinstance(exc, SyntaxError) else exc}）")
+        payload = json.loads(stdout)
+    except json.JSONDecodeError as exc:
+        if "No module named pylint" in detail:
+            return 0, [
+                "Pylint 未安装：请在当前 Python 环境运行 "
+                "python -m pip install -r "
+                "ModAutoUpdate/8.TEST/CI-CD/requirements.txt"
+            ]
+        message = detail.splitlines()[0] if detail else f"退出码 {completed.returncode}"
+        return 0, [f"Pylint 输出无法解析（{exc}）：{message}"]
+    messages = payload.get("messages") if isinstance(payload, dict) else None
+    if not isinstance(messages, list):
+        return 0, ["Pylint 输出缺少 messages 列表"]
+    errors: list[str] = []
+    for message in messages:
+        if not isinstance(message, dict):
+            errors.append("Pylint 输出含无法识别的诊断项")
+            continue
+        path = message.get("path", "?")
+        line = message.get("line", 0)
+        message_id = message.get("messageId", "?")
+        symbol = message.get("symbol", "")
+        text = message.get("message", "")
+        suffix = f" ({symbol})" if symbol else ""
+        errors.append(f"{path}:{line}: {message_id} {text}{suffix}")
+    if completed.returncode != 0 and not errors:
+        message = detail.splitlines()[0] if detail else f"退出码 {completed.returncode}"
+        errors.append(f"Pylint 执行失败：{message}")
+    return len(relative_paths), errors
 
 
 def lint_json(rel: str, path: Path, errors: list[str]) -> None:
@@ -493,7 +545,8 @@ def lint_powershell_files(snapshot: Path, files: list[Path]) -> list[str]:
 
 def check_code_lint(snapshot: Path) -> bool:
     errors: list[str] = []
-    py_count = json_count = 0
+    python_files: list[str] = []
+    json_count = 0
     ps_files: list[Path] = []
     for path in sorted(snapshot.rglob("*")):
         if not path.is_file():
@@ -501,21 +554,22 @@ def check_code_lint(snapshot: Path) -> bool:
         rel = path.relative_to(snapshot).as_posix()
         suffix = path.suffix.lower()
         if suffix == ".py":
-            py_count += 1
-            lint_python(rel, path, errors)
+            python_files.append(rel)
         elif suffix == ".json":
             json_count += 1
             lint_json(rel, path, errors)
         elif suffix == ".ps1":
             ps_files.append(path)
+    py_count, pylint_errors = run_pylint(snapshot, python_files)
+    errors.extend(pylint_errors)
     errors.extend(lint_powershell_files(snapshot, ps_files))
     if errors:
-        print(f"[失败] 代码配置 lint（{len(errors)} 处）")
+        print(f"[失败] 代码静态检查（Pylint、JSON、PowerShell，{len(errors)} 处）")
         print_errors(errors)
         return False
     print(
-        "[通过] 代码配置 lint（Python 语法与基本格式检查 "
-        f"{py_count} 个，JSON 解析 {json_count} 个，PowerShell 语法 {len(ps_files)} 个）"
+        f"[通过] 代码静态检查（Pylint 检查 {py_count} 个 Python 文件，"
+        f"JSON 解析 {json_count} 个，PowerShell 语法 {len(ps_files)} 个）"
     )
     return True
 

@@ -363,7 +363,7 @@ class SkillRevisionTests(unittest.TestCase):
         sdd_008 = read(AUTOUPDATE / "5.SDD" / "008-第一版工具结构.md")
         self.assertIn("使用反馈", design)
         self.assertIn("所有使用场景", sdd_010)
-        self.assertIn("r10", sdd_008)
+        self.assertIn("r11", sdd_008)
         for path in (
             ROOT / "README.md",
             AUTOUPDATE / "README.md",
@@ -389,22 +389,20 @@ class SkillRevisionTests(unittest.TestCase):
         self.assertIn("016-S", report_014)
         self.assertIn("TEST_CASES-07", cases_06)
 
-    def test_latest_changelog_and_output_describe_r10(self) -> None:
+    def test_latest_changelog_and_output_describe_r11(self) -> None:
         changelog = read(AUTOUPDATE / "9.SRC" / "CHANGELOG.md")
         latest = changelog.split("## [", 1)[1].split("\n## [", 1)[0]
-        self.assertIn("修订 10", latest)
-        self.assertIn("触发描述", latest)
-        self.assertIn("反馈写法示例", latest)
-        self.assertIn("使用反馈", latest)
-        self.assertIn("只读查询", latest)
-        self.assertIn("技能反馈", latest)
-        self.assertIn("不自动上传", latest)
+        self.assertIn("修订 11", latest)
+        self.assertIn("Pylint", latest)
+        self.assertIn("check=False", latest)
+        self.assertIn("行为不变", latest)
+        self.assertIn("本地门禁", latest)
         output = read(AUTOUPDATE / "10.OUTPUT" / "OUTPUT.md")
-        self.assertIn("mod-auto-update-0.4.0-dev-r10.zip", output)
-        self.assertIn("均已同步为 r10", output)
-        self.assertNotIn("当前 r9 候选包", output)
+        self.assertIn("mod-auto-update-0.4.0-dev-r11.zip", output)
+        self.assertIn("均已同步为 r11", output)
+        self.assertNotIn("当前 r10 候选包", output)
         design = read(AUTOUPDATE / "1.PRD" / "007-精简设计.md")
-        self.assertIn("当前修订候选 r10", design)
+        self.assertIn("当前修订候选 r11", design)
         readme = read(AUTOUPDATE / "README.md")
         self.assertIn("nomods", readme)
         self.assertIn("不自动启动游戏", readme)
@@ -451,8 +449,8 @@ class SkillRevisionTests(unittest.TestCase):
                 for name, data in expected.items():
                     self.assertEqual(installed[name], data, name)
 
-    def test_r10_package_matches_skill_source(self) -> None:
-        package = AUTOUPDATE / "10.OUTPUT" / "mod-auto-update-0.4.0-dev-r10.zip"
+    def test_r11_package_matches_skill_source(self) -> None:
+        package = AUTOUPDATE / "10.OUTPUT" / "mod-auto-update-0.4.0-dev-r11.zip"
         self.assertTrue(package.is_file(), f"缺少候选包：{package}")
         expected = source_files()
         with ZipFile(package) as archive:

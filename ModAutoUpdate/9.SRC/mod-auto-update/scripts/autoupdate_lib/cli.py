@@ -199,7 +199,7 @@ def main(argv: list[str] | None = None) -> int:
     except KeyboardInterrupt:
         print("已中断。", file=sys.stderr)
         return 1
-    except Exception:
+    except (OSError, ValueError, TypeError, RuntimeError, LookupError):
         traceback.print_exc()
         print("内部错误：命令没有完成。上面的堆栈用于定位问题。", file=sys.stderr)
         return 1

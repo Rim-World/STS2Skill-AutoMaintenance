@@ -341,6 +341,7 @@ class DiffModFilterTests(unittest.TestCase):
             errors="replace",
             env=env,
             cwd=str(AUTOUPDATE_DIR),
+            check=False,
         )
 
     def test_diff_mod_root_filters_sources_localization_and_resources(self) -> None:

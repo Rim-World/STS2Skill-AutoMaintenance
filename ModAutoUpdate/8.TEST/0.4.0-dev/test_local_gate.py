@@ -15,6 +15,14 @@ ROOT = Path(__file__).resolve().parents[2]
 GATE_DIR = ROOT / "8.TEST" / "CI-CD"
 GATE = GATE_DIR / "gate.py"
 BASE_STUB = '#!/usr/bin/env python3\nprint("autoupdate test")\n'
+PYLINT_CONFIG = (
+    "[MAIN]\n"
+    "persistent = no\n"
+    "\n"
+    "[MESSAGES CONTROL]\n"
+    "disable = all\n"
+    "enable = E,W,C0303,C0304\n"
+)
 
 
 class LocalGateTests(unittest.TestCase):
@@ -31,12 +39,14 @@ class LocalGateTests(unittest.TestCase):
         self.git("config", "user.email", "gate@example.invalid")
         self.write("README.md", "# Test\n")
         self.write(".gitignore", "ignored.txt\n")
+        self.write(".pylintrc", PYLINT_CONFIG)
         self.write("ModAutoUpdate/9.SRC/mod-auto-update/scripts/autoupdate.py", BASE_STUB)
         self.git(
             "add",
             "--",
             "README.md",
             ".gitignore",
+            ".pylintrc",
             "ModAutoUpdate/9.SRC/mod-auto-update/scripts/autoupdate.py",
         )
         self.git("commit", "-q", "-m", "baseline")
@@ -51,6 +61,7 @@ class LocalGateTests(unittest.TestCase):
             encoding="utf-8",
             errors="replace",
             timeout=60,
+            check=False,
         )
         if cp.returncode != 0:
             self.fail(
@@ -77,6 +88,7 @@ class LocalGateTests(unittest.TestCase):
             encoding="utf-8",
             errors="replace",
             timeout=60,
+            check=False,
         )
 
     @staticmethod
@@ -101,6 +113,7 @@ class LocalGateTests(unittest.TestCase):
             encoding="utf-8",
             errors="replace",
             timeout=60,
+            check=False,
         )
 
     def test_docs_only_uses_fast_mode(self) -> None:
@@ -121,7 +134,8 @@ class LocalGateTests(unittest.TestCase):
         out = self.combined(cp)
         self.assertEqual(cp.returncode, 0, out)
         self.assertIn("全套模式", out)
-        self.assertIn("Python 语法与基本格式检查", out)
+        self.assertIn("Pylint", out)
+        self.assertIn("JSON 解析", out)
         self.assertIn("命令行冒烟", out)
 
     def test_gitignore_change_uses_full_mode(self) -> None:
@@ -246,8 +260,49 @@ class LocalGateTests(unittest.TestCase):
         out = self.combined(cp)
         self.assertEqual(cp.returncode, 1, out)
         self.assertIn("全套模式", out)
-        self.assertIn("Python 语法", out)
+        self.assertIn("Pylint", out)
+        self.assertIn("syntax-error", out)
         self.assertIn("bad.py", out)
+
+    def test_pylint_warning_is_blocked(self) -> None:
+        self.write("tools/bad_import.py", "import os\n\nprint('ok')\n")
+        self.stage("tools/bad_import.py")
+        cp = self.gate()
+        out = self.combined(cp)
+        self.assertEqual(cp.returncode, 1, out)
+        self.assertIn("Pylint", out)
+        self.assertIn("W0611", out)
+        self.assertIn("unused-import", out)
+        self.assertIn("bad_import.py", out)
+
+    def test_pylint_uses_staged_snapshot(self) -> None:
+        self.write("tools/value.py", "print('ok')\n")
+        self.stage("tools/value.py")
+        self.write("tools/value.py", "import os\n\nprint('later')\n")
+        cp = self.gate()
+        out = self.combined(cp)
+        self.assertEqual(cp.returncode, 0, out)
+        self.assertIn("Pylint", out)
+
+    def test_missing_pylint_config_is_blocked(self) -> None:
+        self.git("rm", "-q", ".pylintrc")
+        self.write("tools/value.py", "print('ok')\n")
+        self.stage("tools/value.py")
+        cp = self.gate()
+        out = self.combined(cp)
+        self.assertEqual(cp.returncode, 1, out)
+        self.assertIn("Pylint", out)
+        self.assertIn(".pylintrc", out)
+
+    def test_project_pylint_config_enables_required_checks(self) -> None:
+        config = (ROOT.parent / ".pylintrc").read_text(encoding="utf-8")
+        self.assertIn("[MESSAGES CONTROL]", config)
+        self.assertIn("disable = all", config)
+        self.assertIn("enable = E,W,C0303,C0304", config)
+
+    def test_pylint_dependency_is_pinned(self) -> None:
+        requirements = (GATE_DIR / "requirements.txt").read_text(encoding="utf-8")
+        self.assertIn("pylint==4.2.1", requirements)
 
     def test_json_syntax_error_is_blocked(self) -> None:
         self.write("config/bad.json", '{ "a": }\n')

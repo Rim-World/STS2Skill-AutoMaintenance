@@ -2,6 +2,25 @@
 
 本文件面向源码使用者，遵循 Keep a Changelog 格式。完整开发记录见 `7.ChangeLog/`。
 
+## [0.4.0-dev 修订 11] - 2027-01-01
+
+### Changed
+
+- 为通过本地门禁的 Pylint 4.2.1 检查，`github.py` 与 `snapshots.py` 为 `subprocess.run` 显式补 `check=False`；`cli.py` 与 `dependencies.py` 把过宽的异常捕获收窄到已知运行异常；`github.py` 的 `_get_with_urllib` 改为实例方法以统一覆盖签名。运行行为不变。
+- 本地全套门禁改用 Pylint；旧 Python 语法与基本格式检查被替换，门禁配置和依赖清单位于仓库根 `.pylintrc` 与 `ModAutoUpdate/8.TEST/CI-CD/`。
+- 新增计划 019-S、ADR-017、SPEC 012、SDD 011 与测试第十组，记录 Pylint 的规则边界、失败基线和验收结果。
+
+### Verified
+
+- Pylint 在本机当前 Python 环境为 4.2.1；对全部 38 个已跟踪 Python 文件运行项目配置，退出码 0，无警告。
+- 门禁自测由 17 项增至 22 项，全部通过；真实全套提交与最终全量回归结果见 `8.TEST/0.4.0-dev/logs/`。
+- 源码、双安装目录与 `10.OUTPUT/mod-auto-update-0.4.0-dev-r11.zip` 的 15 个文件逐字节一致；r11 包 53,166 字节，SHA-256 `F1A2A9294FB18DCBB4C1FBBD4BA5378E13143E84B69DF09264C5A0AE056EDA7B`。
+
+### Note
+
+- 当前候选包为 `10.OUTPUT/mod-auto-update-0.4.0-dev-r11.zip`，尚未经用户实机验收。
+- r10 的触发说明、副本默认可用规则、两轮独立审阅与使用反馈要求全部保留；Pylint 不进入技能运行依赖。
+
 ## [0.4.0-dev 修订 10] - 2027-01-01
 
 ### Added

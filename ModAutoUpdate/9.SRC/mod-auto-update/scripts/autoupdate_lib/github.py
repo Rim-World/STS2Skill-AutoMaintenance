@@ -102,6 +102,7 @@ class GitHubApi:
                 errors="replace",
                 timeout=HTTP_TIMEOUT_SECONDS,
                 env=env,
+                check=False,
             )
         except subprocess.TimeoutExpired:
             return ApiResponse(None, None, f"gh api 超时（{HTTP_TIMEOUT_SECONDS} 秒）")
@@ -122,8 +123,7 @@ class GitHubApi:
             detail = f"HTTP {status}：{detail}"
         return ApiResponse(None, status, f"gh api 失败：{detail}")
 
-    @staticmethod
-    def _get_with_urllib(endpoint: str) -> ApiResponse:
+    def _get_with_urllib(self, endpoint: str) -> ApiResponse:
         url = f"https://api.github.com/{endpoint}"
         request = urllib.request.Request(
             url,

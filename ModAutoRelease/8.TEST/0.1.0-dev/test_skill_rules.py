@@ -4,14 +4,11 @@ from __future__ import annotations
 
 import hashlib
 import os
-import subprocess
-import sys
-import tempfile
 import unittest
 import zipfile
 from pathlib import Path
 
-from support import PROJECT_ROOT, RELEASE_SCRIPT, SKILL_SOURCE, combined_output, run_cli
+from support import PROJECT_ROOT, SKILL_SOURCE, combined_output, run_cli
 
 
 def read_skill_text(relative: str) -> str:

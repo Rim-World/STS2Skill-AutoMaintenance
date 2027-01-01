@@ -18,6 +18,7 @@ def _run_gh(arguments: list[str], timeout: int = 120) -> subprocess.CompletedPro
             ["gh", *arguments],
             capture_output=True,
             timeout=timeout,
+            check=False,
         )
     except FileNotFoundError as exc:
         raise GitHubError("未找到 gh 命令；请先安装并登录 GitHub CLI") from exc
@@ -109,6 +110,7 @@ def infer_repo_from_git(mod_root_value: str | Path) -> str:
             encoding="utf-8",
             errors="replace",
             timeout=30,
+            check=False,
         )
     except (FileNotFoundError, subprocess.TimeoutExpired) as exc:
         raise GitHubError(f"无法调用 git 读取远程仓库：{exc}") from exc

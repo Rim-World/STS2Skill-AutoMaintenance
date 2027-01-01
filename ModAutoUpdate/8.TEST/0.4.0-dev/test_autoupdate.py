@@ -134,6 +134,7 @@ class AutoUpdateSnapshotTests(unittest.TestCase):
             errors="replace",
             env=env,
             cwd=str(AUTOUPDATE_DIR),
+            check=False,
         )
 
     def make_complete_snapshot(

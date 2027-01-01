@@ -2,7 +2,7 @@
 
 | 项目 | 内容 |
 |---|---|
-| 状态 | 已接受 |
+| 状态 | 已接受；Python 静态检查部分被 ADR-017 取代 |
 | 日期 | 2026-12-29 |
 | 项目版本 | 0.4.0-dev |
 | 相关文件 | [门禁说明](../8.TEST/CI-CD/README.md)、[门禁脚本](../8.TEST/CI-CD/gate.py)、[实施计划](../2.PLANS/013-S-建立本地pre-commit两档门禁.md)、[AGENTS.md](../AGENTS.md) |

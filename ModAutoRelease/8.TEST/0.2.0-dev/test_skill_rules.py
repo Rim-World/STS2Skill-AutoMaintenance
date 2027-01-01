@@ -4,14 +4,11 @@ from __future__ import annotations
 
 import hashlib
 import os
-import subprocess
-import sys
-import tempfile
 import unittest
 import zipfile
 from pathlib import Path
 
-from support import PROJECT_ROOT, RELEASE_SCRIPT, SKILL_SOURCE, combined_output, run_cli
+from support import PROJECT_ROOT, SKILL_SOURCE, combined_output, run_cli
 
 
 def read_skill_text(relative: str) -> str:
@@ -32,7 +29,11 @@ class SkillRuleTests(unittest.TestCase):
         self.assertEqual(meta.get("name"), "mod-auto-release")
         self.assertTrue(meta.get("description"))
         self.assertEqual(meta.get("disable-model-invocation"), "true")
-        self.assertEqual(set(meta), {"name", "description", "disable-model-invocation"})
+        self.assertEqual(meta.get("user-invocable"), "true")
+        self.assertEqual(
+            set(meta),
+            {"name", "description", "disable-model-invocation", "user-invocable"},
+        )
         self.assertEqual(SKILL_SOURCE.name, "mod-auto-release")
 
     def test_reference_files_exist(self) -> None:
@@ -48,6 +49,8 @@ class SkillRuleTests(unittest.TestCase):
         text = read_skill_text("SKILL.md")
         self.assertIn("只允许用户显式调用", text)
         self.assertIn("不得自动触发", text)
+        self.assertIn("/mod-auto-release", text)
+        self.assertIn("DSH", text)
         self.assertIn("description snapshot", text)
         self.assertIn("description check", text)
         self.assertIn("20 字节", text)
@@ -145,7 +148,7 @@ class SkillRuleTests(unittest.TestCase):
                 self.assertEqual(files, installed)
 
     def test_package_matches_source(self) -> None:
-        package = PROJECT_ROOT / "10.OUTPUT" / "mod-auto-release-0.2.0-dev-r1.zip"
+        package = PROJECT_ROOT / "10.OUTPUT" / "mod-auto-release-0.2.0-dev-r2.zip"
         self.assertTrue(package.is_file(), f"缺少候选包：{package}")
         expected = {
             p.relative_to(SKILL_SOURCE).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()

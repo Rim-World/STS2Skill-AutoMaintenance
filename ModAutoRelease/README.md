@@ -8,15 +8,15 @@ ModAutoRelease 是《杀戮尖塔 2》已有 mod 的发布技能工程。它只�
 
 ## 当前版本
 
-- 版本：`0.2.0-dev`，候选包 r1。
+- 版本：`0.2.0-dev`，候选包 r2。
 - 技能源码：[9.SRC/mod-auto-release/SKILL.md](9.SRC/mod-auto-release/SKILL.md)
-- 当前候选包：[mod-auto-release-0.2.0-dev-r1.zip](10.OUTPUT/mod-auto-release-0.2.0-dev-r1.zip)，24,360 字节，SHA-256 `076B5825FD6D974D63E9982B374810515009DAD24FCE06C86192C1ACE8F60C5C`。
+- 当前候选包：[mod-auto-release-0.2.0-dev-r2.zip](10.OUTPUT/mod-auto-release-0.2.0-dev-r2.zip)，24,435 字节，SHA-256 `FA26A96851DC9503B779282CEA2FD7FBC79487EABA00C948AA8F1E1AFC19F28F`。
 - 已同步安装到 `%USERPROFILE%\.dsh\skills\mod-auto-release` 与 `%USERPROFILE%\.agents\skills\mod-auto-release`，两处各 12 个文件与源码一致。
-- 候选包尚未经过用户实机验收，也未对真实 mod 执行 description/README 修改和完整端到端发布流程。
+- 候选包尚未经过用户实机验收；已在真实 mod 上更新双语 README、只读核对 description 和修复发布包，未修改真实 mod 的 description 或源码。
 
 ## 技能入口
 
-`SKILL.md` 头部设置 `disable-model-invocation: true`，该技能不会进入模型技能目录，只在用户显式调用后加载。技能说明见 [SKILL.md](9.SRC/mod-auto-release/SKILL.md)，参考资料如下：
+`SKILL.md` 头部设置 `disable-model-invocation: true` 与 `user-invocable: true`；该技能不会进入模型技能目录，只在用户显式调用后加载。在 DSH 中直接输入 `/mod-auto-release` 调用。技能说明见 [SKILL.md](9.SRC/mod-auto-release/SKILL.md)，参考资料如下：
 
 - [description 规则](9.SRC/mod-auto-release/references/description规则.md)
 - [README 规则](9.SRC/mod-auto-release/references/README规则.md)
@@ -66,14 +66,14 @@ python scripts/release.py release package --installed-mod "<已安装 mod 文件
 ## 验证状态
 
 - 已验证：65 项自动化测试全部通过（description 16、README 16、发布包与资产选择 23、技能规则与包一致性 10）。
-- 已验证：对 4 个真实 GitHub Release 完成只读核对；RevertSynchronize v1.2.2 通过，其余三个分别暴露内容不一致、散文件布局、反斜杠路径问题。
-- 已验证：源码、双安装目录与 0.2.0-dev r1 候选包 12 个文件逐字节一致。
-- 未验证：本版在线读回。两次读取 GitHub Release 下载地址均返回 HTTP 502（退出码 2）；目标仓库未被修改。4 个真实 Release 的只读核对结果来自上一版。
-- 未验证：在真实 mod 上执行 description 修改、README 重写及完整发布流程；游戏内运行。
-- 未验证：实际替换 GitHub Release 资产；本轮只验证了规则、测试与打包，未上传。
+- 已验证：源码、双安装目录与 0.2.0-dev r2 候选包 12 个文件逐字节一致。
+- 已验证：真实目标仓库 `STS2Mod-Character-Mod-Isolation` 的 description 未改动；双语 README 通过结构检查并提交到远端，远端文件哈希与本地一致。
+- 已验证：`v0.5.8` 的在线核对先失败于散文件布局；同名修复包离线通过后上传来覆盖该运行资产，随后在线复核通过。README 提交为 `c5fd346e409bc05d8e8f582016b42af4eea98887`。
+- 已验证：DSH 手动入口的源码声明、`/mod-auto-release` 说明、双安装副本和规则测试通过；未在当前界面实际键入命令。
+- 未验证：真实 mod 的 description 修改；游戏内运行；Steam 创意工坊发布。
 - 未执行：独立审阅；本轮未启动子代理。
 
-详细记录见 [发布技能修订核验](3.DOCS/002-T-发布规则修订核验.md) 与 [上一版调研核验](3.DOCS/001-T-发布技能调研与核验.md)。
+详细记录见 [目标仓库试跑与 DSH 调用核验](3.DOCS/003-T-目标仓库试跑与DSH调用核验.md)、[发布技能修订核验](3.DOCS/002-T-发布规则修订核验.md) 与 [上一版调研核验](3.DOCS/001-T-发布技能调研与核验.md)。
 
 ## 本地门禁
 

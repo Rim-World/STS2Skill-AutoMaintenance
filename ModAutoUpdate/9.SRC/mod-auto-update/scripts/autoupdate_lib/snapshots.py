@@ -417,6 +417,7 @@ def _read_ilspy_version(executable: str) -> str:
             encoding="utf-8",
             errors="replace",
             timeout=30,
+            check=False,
         )
     except (OSError, subprocess.TimeoutExpired) as exc:
         raise GenerationError(f"无法运行 ilspycmd --version：{exc}") from exc
@@ -468,6 +469,7 @@ def _run_ilspycmd(
                 stderr=stderr_file,
                 cwd=str(staging),
                 timeout=ILSPY_TIMEOUT_SECONDS,
+                check=False,
             )
     except subprocess.TimeoutExpired as exc:
         with stderr_path.open("a", encoding="utf-8", newline="\n") as stderr_file:

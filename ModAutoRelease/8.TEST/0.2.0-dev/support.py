@@ -28,6 +28,7 @@ def run_cli(*args: str, temp_dir: Path | None = None, timeout: int = 90) -> subp
         errors="replace",
         env=env,
         timeout=timeout,
+        check=False,
     )
 
 

@@ -24,6 +24,7 @@ def run_cli(*args: str) -> subprocess.CompletedProcess[str]:
         encoding="utf-8",
         errors="replace",
         cwd=str(AUTOUPDATE_DIR),
+        check=False,
     )
 
 

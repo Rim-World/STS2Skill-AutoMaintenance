@@ -20,7 +20,7 @@ git config --get core.hooksPath
 | 模式 | 触发条件 | 检查内容 |
 |---|---|---|
 | 快速模式 | 全部暂存路径都以 `.md`、`.markdown`、`.txt` 或 `.rst` 结尾 | 暂存差异空白、隐私、Markdown 相对链接 |
-| 全套模式 | 任一暂存路径不属于上述文档类型 | 快速模式全部检查，另加 Python、JSON、PowerShell 语法与基本格式检查，以及 AutoUpdate 命令行版本冒烟 |
+| 全套模式 | 任一暂存路径不属于上述文档类型 | 快速模式全部检查，另加 Pylint Python 静态检查、JSON 与 PowerShell 语法检查，以及 AutoUpdate 命令行版本冒烟 |
 
 没有暂存改动时，门禁直接跳过。检查命令本身使用 `git checkout-index` 把索引导出到临时目录，所有链接和语法检查都针对该暂存快照。工作区里未暂存的修改不会影响本次检查结果。
 
@@ -32,10 +32,17 @@ git config --get core.hooksPath
 
 ### 全套模式
 
-- **代码配置 lint**：使用 Python 标准库检查全部已暂存 Python 文件的语法、UTF-8、缩进制表符、行尾空白和末尾换行；解析全部 JSON；调用本机 `pwsh` 或 `powershell` 解析全部 `.ps1`。
+- **Python 静态检查**：对暂存快照中的全部 `.py` 文件运行本机 `pylint 4.2.1`，读取暂存快照内的项目配置 `.pylintrc`。当前启用错误、警告、行尾空白（`C0303`）和末尾换行（`C0304`）；缺少配置、Pylint 未安装、调用超时或诊断输出异常都会阻断提交。Pylint 诊断直接列出相对路径、行号、消息编号、原文与规则名；失败时修正代码，不添加局部忽略。
+- **其他配置检查**：解析全部 JSON 必须为合法 UTF-8 JSON；调用本机 `pwsh` 或 `powershell` 解析全部 `.ps1`。
 - **命令行冒烟**：在暂存快照中执行 `python -B ModAutoUpdate/9.SRC/mod-auto-update/scripts/autoupdate.py --version`，要求退出码为 0。该检查覆盖入口导入与版本输出，不联网，不改文件。
 
-本机没有安装 Ruff、Flake8 或 Pylint。本轮不下载第三方工具，使用上述零依赖 lint。以后需要更完整的静态分析时，应先向用户说明工具、来源和版本，再取得安装许可。
+本机已在当前 Python 3.14.7 虚拟环境安装 `pylint 4.2.1`，来源为 PyPI。依赖版本固定在 [requirements.txt](requirements.txt)，需要重装时在当前 Python 环境运行：
+
+```powershell
+python -m pip install -r ModAutoUpdate/8.TEST/CI-CD/requirements.txt
+```
+
+门禁不会自动安装工具。`.pylintrc` 放在仓库根目录，只启用错误、警告和两项基础格式检查；缺少文档字符串、命名、函数拆分等纯风格规则不纳入当前基线。2027-01-01 的基线记录见 [Pylint 替换核验](../../3.DOCS/018-T-门禁Pylint替换核验.md)。
 
 全套模式不重跑 `8.TEST/0.4.0-dev/` 下现有的 57 项版本验收测试。那套测试涉及真实参考快照、本机安装副本和较长的运行时间，仍用于版本改动后的完整回归与最终验证。门禁只保留每次提交都需要的基础检查。
 
@@ -53,4 +60,4 @@ git config --get core.hooksPath
 python -B ModAutoUpdate/8.TEST/0.4.0-dev/test_local_gate.py -v
 ```
 
-失败方式与验收基准见 [TEST_CASES-04.md](../0.4.0-dev/TEST_CASES-04.md)。测试使用临时 Git 仓库，不会修改本仓库历史。完整运行日志保存在已忽略的 `8.TEST/0.4.0-dev/logs/`。
+失败方式与验收基准见 [TEST_CASES-04.md](../0.4.0-dev/TEST_CASES-04.md)，Pylint 接入的失败方式见 [TEST_CASES-10.md](../0.4.0-dev/TEST_CASES-10.md)。测试现为 22 项，使用临时 Git 仓库，不会修改本仓库历史。完整运行日志保存在已忽略的 `8.TEST/0.4.0-dev/logs/`。
