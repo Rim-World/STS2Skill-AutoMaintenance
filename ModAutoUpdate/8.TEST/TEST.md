@@ -141,6 +141,7 @@
 | `logs/109-all-unittest-after-r9-records.log` | 2027-01-01 18:57 | 否 | 10.5 | 全部 r9 记录更新后最终 74 项回归全部通过 | 是 |
 | `logs/110-skill-feedback-final-rule-check.log` | 2027-01-01 18:57 | 否 | 2.5 | 交付前再次运行 17 项规则测试全部通过 | 是 |
 | `logs/111-skill-feedback-full-commit.log` | 2027-01-01 18:57 | 否 | 0.9 | 修订提交 `4163e93` 经全套门禁通过（2.79 秒，109 个 Markdown、436 条链接、18 个 Python、2 个 JSON、1 个 PowerShell） | 是 |
+| `logs/112-skill-feedback-after-backfill-rules.log` | 2027-01-01 18:58 | 否 | 2.5 | 回填提交编号与验证记录后 17 项规则测试再次全部通过 | 是 |
 | `artifacts/e2e-reference-root/` | 2026-12-24 22:04 | 否 | 51,959.3 | 真实 0.115.0 补库验证产物（4,861 个文件） | 是 |
 | `artifacts/e2e-config.json` | 2026-12-24 22:04 | 否 | 0.3 | 指向验证产物的临时配置 | 是 |
 | `work/test-work-20261224-220413-100569/` | 2026-12-24 22:04 | 否 | 13.9 | 首轮失败测试的样例与现场 | 否 |
