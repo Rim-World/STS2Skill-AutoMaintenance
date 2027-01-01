@@ -34,5 +34,5 @@
 - 项目配置的 Pylint：38 个 Python 文件通过。
 - 本地门禁自测：22 项通过。
 - 技能安装与候选包：AutoUpdate 15 个文件、ModAutoRelease 12 个文件，均与双安装目录和当前候选包逐字节一致。
-- 相关文档与测试结果将在统一提交门禁中再次验证；门禁本身不替代完整测试、真实维护或游戏实机验收。
+- 统一提交通过本地全套门禁（2027-01-01 22:50，耗时 16.19 秒）：暂存空白、隐私、160 个 Markdown、577 条相对链接、Pylint 38 个 Python 文件、JSON 2 个、PowerShell 2 个和命令行冒烟全部通过，日志 `146`；门禁本身不替代完整测试、真实维护或游戏实机验收。
 - 最终自动回归：AutoUpdate 97 项通过（`test_autoupdate` 17、`test_diff_and_dependencies` 28、`test_audit_fixes` 12、`test_local_gate` 22、`test_skill_revision_rules` 18；日志 `141` 至 `145`，各脚本退出码 0）；ModAutoRelease 65 项通过（16+16+23+10；日志 `016` 至 `019`，各脚本退出码 0）。

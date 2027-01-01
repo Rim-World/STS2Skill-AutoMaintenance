@@ -72,3 +72,4 @@
 | `logs/017-readme-check-r2-final.log` | 2027-01-01 22:46 | 否 | 2.1 | 最终 README 结构检查回归 16 项通过 | 是 |
 | `logs/018-release-package-r2-final.log` | 2027-01-01 22:46 | 否 | 2.7 | 最终发布包与资产选择回归 23 项通过 | 是 |
 | `logs/019-skill-rules-r2-final.log` | 2027-01-01 22:46 | 否 | 1.3 | 最终技能规则与 r2 安装包一致性测试 10 项通过 | 是 |
+| `logs/020-skill-rules-r2-after-backfill.log` | 2027-01-01 22:52 | 否 | 1.2 | 回填提交编号与验证记录后 10 项规则测试通过 | 是 |
