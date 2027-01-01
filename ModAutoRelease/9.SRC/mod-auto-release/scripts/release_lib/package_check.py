@@ -15,6 +15,7 @@ from pathlib import Path
 from .errors import PackageUsageError
 
 IGNORED_TOP_DIR = ".sts2-workshop-uploader"
+IGNORED_DEBUG_SUFFIX = ".pdb"
 
 
 @dataclass
@@ -27,6 +28,7 @@ class PackageCheckResult:
     missing: list[str] = field(default_factory=list)
     extra: list[str] = field(default_factory=list)
     mismatched: list[str] = field(default_factory=list)
+    debug_files: list[str] = field(default_factory=list)
 
 
 @dataclass
@@ -36,14 +38,17 @@ class PackageBuildResult:
     file_count: int
     size: int
     sha256: str
+    excluded_pdb: int = 0
 
 
 def _sha256(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
-def collect_runtime_files(installed_mod_value: str | Path) -> dict[str, Path]:
-    """返回已安装 mod 的运行文件映射，排除顶层上传器目录。"""
+def _collect_installed_files(
+    installed_mod_value: str | Path,
+) -> tuple[Path, dict[str, Path], list[str]]:
+    """返回安装目录、运行文件映射和应排除的调试符号列表。"""
     installed_mod = Path(installed_mod_value)
     if not installed_mod.exists():
         raise PackageUsageError(f"已安装 mod 目录不存在：{installed_mod}")
@@ -51,6 +56,7 @@ def collect_runtime_files(installed_mod_value: str | Path) -> dict[str, Path]:
         raise PackageUsageError(f"已安装 mod 路径不是目录：{installed_mod}")
     installed_mod = installed_mod.resolve()
     files: dict[str, Path] = {}
+    debug_files: list[str] = []
     try:
         paths = sorted(installed_mod.rglob("*"))
     except OSError as exc:
@@ -61,9 +67,18 @@ def collect_runtime_files(installed_mod_value: str | Path) -> dict[str, Path]:
         relative = path.relative_to(installed_mod).as_posix()
         if relative == IGNORED_TOP_DIR or relative.startswith(IGNORED_TOP_DIR + "/"):
             continue
+        if relative.lower().endswith(IGNORED_DEBUG_SUFFIX):
+            debug_files.append(relative)
+            continue
         files[relative] = path
     if not files:
         raise PackageUsageError(f"已安装 mod 目录中没有可核对的运行文件：{installed_mod}")
+    return installed_mod, files, sorted(debug_files)
+
+
+def collect_runtime_files(installed_mod_value: str | Path) -> dict[str, Path]:
+    """返回已安装 mod 的运行文件映射，排除顶层上传器目录和 .pdb 调试符号。"""
+    _, files, _ = _collect_installed_files(installed_mod_value)
     return files
 
 
@@ -159,6 +174,8 @@ def check_zip_data(
                 issues.append(f"压缩包条目已加密：{name}")
                 continue
             relative = "/".join(segments[1:])
+            if relative.lower().endswith(IGNORED_DEBUG_SUFFIX):
+                result.debug_files.append(relative)
             try:
                 content = archive.read(info)
             except (RuntimeError, zipfile.BadZipFile, NotImplementedError, OSError) as exc:
@@ -208,11 +225,7 @@ def check_zip_file(zip_path_value: str | Path, installed_mod_value: str | Path) 
 
 def create_package(installed_mod_value: str | Path, output_path_value: str | Path) -> PackageBuildResult:
     """从已安装 mod 目录生成正确布局的 zip；不覆盖已有文件。"""
-    installed_mod = Path(installed_mod_value)
-    if not installed_mod.is_dir():
-        raise PackageUsageError(f"已安装 mod 目录不存在：{installed_mod}")
-    installed_mod = installed_mod.resolve()
-    installed_files = collect_runtime_files(installed_mod)
+    installed_mod, installed_files, debug_files = _collect_installed_files(installed_mod_value)
     top_name = installed_mod.name
     output_path = Path(output_path_value).expanduser().resolve()
     if output_path.exists():
@@ -257,6 +270,7 @@ def create_package(installed_mod_value: str | Path, output_path_value: str | Pat
         file_count=len(installed_files),
         size=len(data),
         sha256=_sha256(data),
+        excluded_pdb=len(debug_files),
     )
 
 
@@ -264,6 +278,10 @@ def render_result(result: PackageCheckResult, header_lines: list[str] | None = N
     lines = list(header_lines or [])
     lines.append(f"期望顶层目录：{result.expected_top}/")
     lines.append(f"期望运行文件：{result.expected_files} 个；压缩包内文件：{result.zip_files} 个")
+    if result.debug_files:
+        lines.append(
+            "压缩包包含 .pdb 调试符号（不得发布）：" + "、".join(result.debug_files)
+        )
     if result.passed:
         lines.append("结果：通过。压缩包布局正确，文件集合与内容均与已安装 mod 的副本逐字节一致。")
     else:

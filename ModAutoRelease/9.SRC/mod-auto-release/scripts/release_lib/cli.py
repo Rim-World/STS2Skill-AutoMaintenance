@@ -8,10 +8,11 @@ import sys
 from pathlib import Path
 
 from . import __version__
+from . import release_publish
 from .description_guard import MAX_CHANGED_DIGITS
 from .description_guard import check as description_check
 from .description_guard import snapshot as description_snapshot
-from .errors import ReleaseUsageError
+from .errors import ReleaseUsageError, ReleaseVerificationError
 from .github_release import (
     download_asset,
     find_release,
@@ -54,7 +55,7 @@ def build_parser() -> argparse.ArgumentParser:
     readme_check = readme_sub.add_parser("check", help="检查双语 README 的必需结构")
     readme_check.add_argument("--mod-root", required=True, help="目标 mod 仓库根目录")
 
-    release = top.add_parser("release", help="GitHub 发布包核对与打包")
+    release = top.add_parser("release", help="GitHub 发布包核对、打包与新版本发布")
     release_sub = release.add_subparsers(dest="action", required=True)
     release_check = release_sub.add_parser("check", help="核对 GitHub 发布包或本地 zip")
     release_check.add_argument("--installed-mod", required=True, help="游戏 mods 目录下已安装的 mod 文件夹")
@@ -67,6 +68,18 @@ def build_parser() -> argparse.ArgumentParser:
     release_package = release_sub.add_parser("package", help="从已安装目录生成正确的发布 zip")
     release_package.add_argument("--installed-mod", required=True, help="游戏 mods 目录下已安装的 mod 文件夹")
     release_package.add_argument("--output", required=True, help="输出的 zip 路径；已存在时拒绝覆盖")
+
+    publish_parser = release_sub.add_parser(
+        "publish",
+        help="创建新标签与草稿 Release，核对在线资产后发布并回读",
+    )
+    publish_parser.add_argument("--mod-root", required=True, help="目标 mod 仓库根目录")
+    publish_parser.add_argument("--installed-mod", required=True, help="已安装的 mod 文件夹")
+    publish_parser.add_argument("--tag", help="新标签；默认为 v<清单版本>")
+    publish_parser.add_argument("--title", help="Release 标题；默认为 <清单名称> <版本>")
+    publish_parser.add_argument("--notes", help="Release 说明正文")
+    publish_parser.add_argument("--notes-file", help="从 UTF-8 文件读取 Release 说明正文")
+    publish_parser.add_argument("--asset-name", help="运行包资产名；默认为 <安装文件夹>.<标签>.zip")
     return parser
 
 
@@ -155,8 +168,23 @@ def _handle_release_package(args: argparse.Namespace) -> int:
     print(f"已生成发布包：{result.output_path}")
     print(f"顶层目录：{result.top_name}/")
     print(f"文件：{result.file_count} 个；大小：{result.size} 字节")
+    print(f"已排除 .pdb：{result.excluded_pdb} 个")
     print(f"SHA-256：{result.sha256.upper()}")
-    print("校验：通过（顶层布局、文件集合与内容均与已安装 mod 副本一致）")
+    print("校验：通过（顶层布局、文件集合与内容均与已安装 mod 运行文件一致，不含 .pdb）")
+    return 0
+
+
+def _handle_release_publish(args: argparse.Namespace) -> int:
+    result = release_publish.publish_new_release(
+        args.mod_root,
+        args.installed_mod,
+        tag=args.tag,
+        title=args.title,
+        notes=args.notes,
+        notes_file=args.notes_file,
+        asset_name=args.asset_name,
+    )
+    print(result.render())
     return 0
 
 
@@ -171,7 +199,12 @@ def main(argv: list[str] | None = None) -> int:
         if args.group == "release":
             if args.action == "check":
                 return _handle_release_check(args)
-            return _handle_release_package(args)
+            if args.action == "package":
+                return _handle_release_package(args)
+            return _handle_release_publish(args)
+    except ReleaseVerificationError as exc:
+        print(f"核对失败：{exc}", file=sys.stderr)
+        return 1
     except ReleaseUsageError as exc:
         print(f"错误：{exc}", file=sys.stderr)
         return 2

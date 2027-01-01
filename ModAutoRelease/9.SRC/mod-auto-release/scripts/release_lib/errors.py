@@ -21,3 +21,7 @@ class PackageUsageError(ReleaseUsageError):
 
 class GitHubError(ReleaseUsageError):
     """GitHub Release 查询或下载失败。"""
+
+
+class ReleaseVerificationError(ReleaseUsageError):
+    """Release 资产核对失败，命令行退出码为 1。"""

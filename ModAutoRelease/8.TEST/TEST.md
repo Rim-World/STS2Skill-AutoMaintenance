@@ -1,8 +1,8 @@
 # 测试文件登记
 
-本目录登记 ModAutoRelease 开发过程中的测试用例、测试脚本与日志。测试日志与临时工作目录含本机路径，已被 `.gitignore` 排除，只保留在本机。
+本目录登记 ModAutoRelease 开发过程中的测试用例、测试脚本与日志。测试日志与临时工作目录含本机路径，已被 `.gitignore` 排除，只保留在本机。0.3.0-dev 起新增发布包排除 `.pdb`、新版本草稿发布与公开资产清理核验。
 
-> 最后更新：2027-01-02 00:25
+> 最后更新：2027-01-02 05:12
 
 ## 0.1.0-dev
 
@@ -89,3 +89,39 @@
 | `logs/033-release-package-r3-final2.log` | 2027-01-02 00:26 | 否 | 2.7 | 最终 r3 的发布包与资产选择回归 23 项通过 | 是 |
 | `logs/034-skill-rules-r3-final2.log` | 2027-01-02 00:26 | 否 | 1.4 | 最终 r3 的本地仓库规则、技能规则与安装包一致性 11 项通过 | 是 |
 | `logs/035-skill-rules-r3-after-backfill.log` | 2027-01-02 00:29 | 否 | 1.4 | 回填提交编号与完成状态后 11 项技能规则测试通过 | 是 |
+
+## 0.3.0-dev
+
+| 文件名 | 创建时间 | 是否清理 | 文件大小（KB） | 用途 | 引用和复用 |
+|---|---|---|---:|---|---|
+| `TEST_CASES-04.md` | 2027-01-02 04:58 | 否 | 2.4 | 排除 PDB 与新版本发布、公开资产重建的失败方式和验收基准 | 是 |
+| `support.py` | 2027-01-02 04:46 | 否 | 1.2 | 测试共用路径与命令行调用 | 是 |
+| `release_assets_helper.py` | 2027-01-02 04:46 | 否 | 0.4 | 导入并测试 Release 资产选择函数 | 是 |
+| `test_description_guard.py` | 2027-01-02 04:46 | 否 | 7.6 | description 20 字节边界、非数字与非 `.md` 拒绝（16 项） | 是 |
+| `test_readme_check.py` | 2027-01-02 04:46 | 否 | 7.2 | README 文件、互链、标题、许可证与警告（16 项） | 是 |
+| `test_release_package.py` | 2027-01-02 04:46 | 否 | 13.0 | 发布包布局、内容、`.pdb` 排除与含 `.pdb` 拒绝、安全与打包（25 项） | 是 |
+| `test_release_publish.py` | 2027-01-02 04:47 | 否 | 9.3 | 新版本标签、草稿、上传、在线核对、发布、发布前后失败与回滚（7 项） | 是 |
+| `test_skill_rules.py` | 2027-01-02 04:46 | 否 | 7.9 | 手动调用、新发布规则、双安装与 0.3.0-dev r1 包一致性（11 项） | 是 |
+| `logs/001-baseline-test_release_package.log` | 2027-01-02 04:50 | 否 | 2.8 | 新增 `.pdb` 用例后首次运行：25 项通过 | 是 |
+| `logs/001-baseline-test_release_publish.log` | 2027-01-02 04:50 | 否 | 4.5 | 发布流程测试首次运行：7 项中 4 项失败（测试假实现调用次数、标签预置与错误文案） | 是 |
+| `logs/002-first-test_release_publish.log` | 2027-01-02 04:51 | 否 | 1.1 | 修正测试假实现与前置标签构造后 7 项通过 | 是 |
+| `logs/003-code-test_description_guard.log` | 2027-01-02 04:52 | 否 | 0.1 | 代码完成后 description 护栏 16 项通过 | 是 |
+| `logs/003-code-test_readme_check.log` | 2027-01-02 04:52 | 否 | 0.1 | 代码完成后 README 检查 16 项通过 | 是 |
+| `logs/003-code-test_release_package.log` | 2027-01-02 04:52 | 否 | 0.1 | 代码完成后发布包 25 项通过 | 是 |
+| `logs/003-code-test_release_publish.log` | 2027-01-02 04:52 | 否 | 0.1 | 代码完成后发布流程 7 项通过 | 是 |
+| `logs/004-install-r1-pre.log` | 2027-01-02 04:56 | 否 | 0.6 | 安装 13 个文件到双目录并清理旧参考资料（入回收站） | 是 |
+| `logs/005-skill-rules-first.log` | 2027-01-02 04:56 | 否 | 2.0 | 技能规则 11 项中仅候选包尚未生成 1 项失败 | 是 |
+| `logs/006-install-package-r1.log` | 2027-01-02 04:56 | 否 | 0.6 | 生成 0.3.0-dev r1 候选包，31,826 字节，13 个文件一致 | 是 |
+| `logs/007-skill-rules-r1.log` | 2027-01-02 04:56 | 否 | 0.1 | 候选包与安装完成后技能规则 11 项通过 | 是 |
+| `logs/008-description-guard-r1.log` | 2027-01-02 05:08 | 否 | 0.1 | 最终 description 护栏 16 项通过 | 是 |
+| `logs/009-readme-check-r1.log` | 2027-01-02 05:08 | 否 | 0.1 | 最终 README 检查 16 项通过 | 是 |
+| `logs/010-release-package-r1.log` | 2027-01-02 05:08 | 否 | 0.1 | 最终发布包 25 项通过 | 是 |
+| `logs/011-release-publish-r1.log` | 2027-01-02 05:08 | 否 | 0.1 | 最终发布流程 7 项通过 | 是 |
+| `logs/012-skill-rules-r1.log` | 2027-01-02 05:08 | 否 | 0.1 | 最终技能规则、安装与候选包 11 项通过 | 是 |
+| `logs/013-release-publish-r1-final.log` | 2027-01-02 05:13 | 否 | 6.9 | 测试假实现参数清理后出现 3 项 NameError；修复假实现参数后重跑 | 是 |
+| `logs/014-release-publish-r1-final2.log` | 2027-01-02 05:13 | 否 | 0.1 | 修正测试假实现后发布流程 7 项通过 | 是 |
+| `logs/015-description-guard-r1-final.log` | 2027-01-02 05:14 | 否 | 0.1 | 最终回归：description 护栏 16 项通过 | 是 |
+| `logs/016-readme-check-r1-final.log` | 2027-01-02 05:14 | 否 | 0.1 | 最终回归：README 检查 16 项通过 | 是 |
+| `logs/017-release-package-r1-final.log` | 2027-01-02 05:14 | 否 | 0.1 | 最终回归：发布包 25 项通过 | 是 |
+| `logs/018-release-publish-r1-final.log` | 2027-01-02 05:14 | 否 | 0.1 | 最终回归：发布流程 7 项通过 | 是 |
+| `logs/019-skill-rules-r1-final.log` | 2027-01-02 05:14 | 否 | 0.1 | 最终回归：技能规则、安装与候选包 11 项通过 | 是 |

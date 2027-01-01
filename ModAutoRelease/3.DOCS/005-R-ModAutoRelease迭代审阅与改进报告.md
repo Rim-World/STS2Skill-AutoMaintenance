@@ -63,7 +63,7 @@
 ### R-03：缺少「定位本地仓库」与「一键修复并清理临时目录」子命令，且未明确「新建 GitHub Release」是否归本技能管
 
 - **级别**：高（直接对应 `003-T` / `004-T` 真实翻车现场与多步手工命令风险）
-- **位置**：[SKILL.md](../9.SRC/mod-auto-release/SKILL.md#L14-L29)、[SKILL.md](../9.SRC/mod-auto-release/SKILL.md#L98-L110)、[发布包核对与修复.md](../9.SRC/mod-auto-release/references/发布包核对与修复.md#L45-L77)；对照父级 `Mod/AGENTS.md` 第 70 行
+- **位置**：[SKILL.md](../9.SRC/mod-auto-release/SKILL.md#L14-L29)、[SKILL.md](../9.SRC/mod-auto-release/SKILL.md#L98-L110)、[发布包核对与发布.md](../9.SRC/mod-auto-release/references/发布包核对与发布.md)（审阅当时文件名不同）；对照父级 `Mod/AGENTS.md` 第 70 行
 - **现象与原因**：
   1. **定位本地仓库仍靠纯文字规则**：`003-T` 之所以绕过已有本地仓库 `STS2Mod-角色mod屏蔽`，本质上是本地中文目录名与 GitHub 英文仓库名不同（本次扫描 18 个仓库全部都是中文目录名对应英文远端仓库名）。r3 虽然在 `SKILL.md` 写了「按 `git remote -v` 的 `origin` 地址定位」，但没有提供一键定位脚本，每次仍靠 Agent 手写循环遍历 `Desktop/Mod/` 并匹配已安装的 `mods/<ModFolder>`。
   2. **修复发布包需手拼 4 步且泄漏临时目录**：`references/发布包核对与修复.md` 要求 Agent 手工拼接 4 段命令（创建 `$env:TEMP\mod-release-repair-<guid>`、`release package`、`release check --zip-file`、`gh release upload --clobber`、再次在线 `release check`），而且文档**从未清理 `$repairDir`**，每次修复都会在 `%TEMP%` 遗留 MB 级 zip 文件。`002-T` 第 5 节也曾建议封装专用修复命令，至今未落地。

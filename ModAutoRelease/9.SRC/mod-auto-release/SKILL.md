@@ -1,6 +1,6 @@
 ---
 name: mod-auto-release
-description: 仅由用户手动调用的《杀戮尖塔 2》mod 发布技能：最小修改中英文创意工坊描述中的适配版本号，更新双语 README，并核对 GitHub 发布压缩包与本机已安装 mod 一致。
+description: 仅由用户手动调用的《杀戮尖塔 2》mod 发布技能：最小修改中英文创意工坊描述中的适配版本号，更新双语 README，核对运行包与本机已安装 mod 一致，并用新标签和草稿流程发布不含 .pdb 的新版本。
 disable-model-invocation: true
 user-invocable: true
 ---
@@ -9,7 +9,7 @@ user-invocable: true
 
 本技能只允许用户显式调用，模型不得自动触发。模型技能目录不提供本技能；在 DSH 中直接输入 `/mod-auto-release` 调用，未出现在模型技能目录属于设计行为。只能在用户点名调用后使用。
 
-本技能服务本人的发布流程：修改 `description/` 中的适配游戏版本号，按 description 更新 GitHub 的中英文 README，核对 GitHub Release 上的 mod 压缩包。技能不负责制作 mod、构建 mod、启动游戏或上传 Steam 创意工坊；也不提供通用环境适配。
+本技能服务本人的发布流程：修改 `description/` 中的适配游戏版本号，按 description 更新 GitHub 的中英文 README，核对运行包并用新的标签和 GitHub Release 发布新版本。技能不负责制作 mod、构建 mod、启动游戏或上传 Steam 创意工坊；也不提供通用环境适配。
 
 ## 本地仓库背景
 
@@ -24,7 +24,7 @@ user-invocable: true
 3. 工作区有未提交改动、分支已分叉或无法快进时，保留现场并向用户报告。不得覆盖、重置或丢弃用户改动，不得强制推送，也不得另建克隆绕过。
 4. 修改只写入已有本地仓库。完成并通过检查后，只暂存本次允许修改的文件，通过该仓库正常运行 `git commit` 与 `git push`，再核对本地与上游指向同一提交。用户明确只要求检查或不要提交时，按用户要求执行。
 5. 推送失败时保留本地提交并向用户报告。不得跳过提交钩子，不得用 GitHub API 直接写远端来绕过本地仓库，也不得在本地提交失败时改用 API 写入。
-6. GitHub Release 资产的核对与同名替换仍按第三步处理；这类资产不在 Git 工作树中，不属于仓库文件写入。
+6. GitHub Release 的核对、打包与新版本发布仍按第三步处理；这类操作不写入 Git 工作树，不属于仓库文件修改。
 
 ## 开工前
 
@@ -40,7 +40,7 @@ user-invocable: true
 
 除此之外不得修改 LICENSE、manifest、源码、配置、`10.OUTPUT` 或其他文件。
 
-在用户显式调用本技能执行发布流程时，还可以替换 GitHub Release 上本次选定的同名运行资产；不得替换源码包或其他资产，不得删除资产或改变 tag。
+在用户显式调用本技能执行发布流程时，可以为新版本创建新的 tag 与 GitHub Release。已有 tag 不得覆盖，旧 Release 的资产不得删除或替换。
 
 ## 第一步：description 最小修改
 
@@ -88,11 +88,11 @@ python scripts/release.py readme check --mod-root "<目标 mod 仓库>"
 
 退出码非 0 时修正 README 后重跑。工具给出的警告需要人工确认没有新增禁止内容。
 
-## 第三步：核对 GitHub 发布压缩包
+## 第三步：核对发布包与发布新版本
 
-先读 [发布包核对与修复](references/发布包核对与修复.md)。确定游戏 `mods` 目录中对应的、实际安装并测试过的 mod 文件夹（通常在主游戏目录下的 `mods/<mod 文件夹>`），把它作为基准。
+先读 [发布包核对与发布](references/发布包核对与发布.md)。确定游戏 `mods` 目录中对应的、实际安装并测试过的 mod 文件夹（通常在主游戏目录下的 `mods/<mod 文件夹>`），把它作为基准。发布包必须排除 `.sts2-workshop-uploader/` 与 `.pdb` 调试符号；zip 内出现 `.pdb` 按多余文件失败。
 
-在线核对：
+只核对已有发布包时，不创建 tag 或 Release，也不修改远端：
 
 ```powershell
 python scripts/release.py release check --mod-root "<目标 mod 仓库>" --installed-mod "<mods 目录下的已安装 mod 文件夹>" [--tag "<tag>"] [--asset "<资产名>"]
@@ -104,9 +104,17 @@ python scripts/release.py release check --mod-root "<目标 mod 仓库>" --insta
 python scripts/release.py release check --zip-file "<本地 zip>" --installed-mod "<已安装 mod 文件夹>"
 ```
 
-核对要求：压缩包只有一个顶层文件夹，名称与已安装文件夹相同；压缩包内文件与已安装 mod 的运行文件（排除 `.sts2-workshop-uploader/`）不多不少、逐字节一致。核对通过不等于实际启动过游戏；最终汇报必须区分这两件事。
+核对要求：压缩包必须为单一顶层文件夹，名称与已安装文件夹相同；压缩包内运行文件与已安装 mod 的运行文件（排除 `.sts2-workshop-uploader/` 与 `.pdb`）不多不少、逐字节一致。核对通过不等于实际启动过游戏；最终汇报必须区分这两件事。
 
-核对失败时，按参考文件自动修复：用已安装副本生成与原资产同名的 zip，离线复核通过后替换 GitHub 上同仓库、同 tag 的同名运行资产，再在线复核。用户显式调用本技能执行发布流程，视为已预先授权替换本次选定的同名运行资产，无需再次确认。不得替换源码包或其他资产，不得删除资产或改变 tag；用户明确只要求核对时只报告，不替换。
+发布新版本时，先在已有本地仓库中提交并推送本次内容，再确认已安装 mod 清单的 `version` 与本次要发布的版本一致。运行：
+
+```powershell
+python scripts/release.py release publish --mod-root "<目标 mod 仓库>" --installed-mod "<mods 目录下的已安装 mod 文件夹>" --notes-file "<更新说明文件>"
+```
+
+`release publish` 自动创建新标签（默认 `v<清单版本>`）和草稿 Release，从已安装副本打包（自动排除 `.sts2-workshop-uploader/` 与 `.pdb`），上传后下载草稿资产做发布前核对，只有通过才发布；发布后再下载资产做发布后回读。标签在本地或远端已存在时命令失败，不得覆盖或复用旧 tag。发布前核对失败时命令会删除本次草稿和新标签；发布后回读失败时保留已发布 Release 并向用户报告。
+
+新版本必须使用新 tag 和新 Release。不得删除、替换已发布 Release 的资产；需要修正内容时发布新版本。用户明确只要求核对时只报告，不创建或修改任何 GitHub Release。候选包不合格时只能从已安装副本重新打包，再完整执行发布流程。
 
 ## 最终汇报
 
@@ -116,6 +124,6 @@ python scripts/release.py release check --zip-file "<本地 zip>" --installed-mo
 2. description 检查与 README 检查的结果；没有实际执行的检查写「未验证」。
 3. 在 description 中发现但未修改的其他问题、位置与建议。
 4. 发布包核对结果；若失败，列出具体差异；若未核对，说明原因。
-5. 是否替换过 GitHub Release 资产；替换时写明 tag、原资产名、替换结果和在线复核结果，未进入发布修复时写「未替换」。
+5. 是否创建了新的 GitHub Release；创建时写明 tag、Release 地址、资产名、文件数、排除的 `.pdb` 数量、发布前草稿核对结果和发布后回读结果；未创建时写「未创建」。同时说明旧 tag 与旧 Release 资产未改动；只核对时写清核对结果。
 6. 未执行游戏实机验证时明确写「未验证：游戏内运行」。
 7. 目标本地仓库路径、同步结果、提交号，以及是否已推送并与上游一致。
