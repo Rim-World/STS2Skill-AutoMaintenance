@@ -125,3 +125,5 @@
 | `logs/017-release-package-r1-final.log` | 2027-01-02 05:14 | 否 | 0.1 | 最终回归：发布包 25 项通过 | 是 |
 | `logs/018-release-publish-r1-final.log` | 2027-01-02 05:14 | 否 | 0.1 | 最终回归：发布流程 7 项通过 | 是 |
 | `logs/019-skill-rules-r1-final.log` | 2027-01-02 05:14 | 否 | 0.1 | 最终回归：技能规则、安装与候选包 11 项通过 | 是 |
+| `logs/020-full-gate-before-commit.log` | 2027-01-02 05:15 | 否 | 0.5 | 提交前全套门禁通过：238 个文件、18 个压缩包、180 个 Markdown 698 条链接、Pylint 46 个 Python 与冒烟 | 是 |
+| `logs/021-commit-release-pdb.log` | 2027-01-02 05:15 | 否 | 2.1 | 经门禁生成提交 4ffa071，提交说明为排除 PDB 与新版本草稿发布 | 是 |
