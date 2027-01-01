@@ -257,7 +257,81 @@ class SkillRevisionTests(unittest.TestCase):
         sdd_010 = read(AUTOUPDATE / "5.SDD" / "010-维护审阅与文档收口流程.md")
         self.assertIn("SP-250", spec_011)
         self.assertIn("SP-251", spec_011)
-        self.assertIn("SP-227 至 SP-251", sdd_010)
+        self.assertIn("SP-252", spec_011)
+        self.assertIn("SP-253", spec_011)
+        self.assertIn("SP-254", spec_011)
+        self.assertIn("SP-227 至 SP-254", sdd_010)
+
+    def test_skill_feedback_is_required_for_every_use(self) -> None:
+        skill = read(SKILL)
+        review = read(REVIEW)
+        spec = read(AUTOUPDATE / "6.SPEC" / "011-审阅验证与文档收口契约.md")
+
+        self.assertIn("## 使用反馈", skill)
+        self.assertIn("每次使用本技能时（含只读查询和只生成快照）", skill)
+        self.assertIn("在最终汇报中单列「技能反馈」", skill)
+        self.assertIn("没有发现时写「无」", skill)
+        self.assertIn("**脚本问题**", skill)
+        self.assertIn("**流程问题**", skill)
+        self.assertIn("**改进建议**", skill)
+        self.assertIn("每条反馈写清种类、位置、触发条件、实际现象与影响", skill)
+        self.assertIn("关键错误输出、退出码和可取得的日志路径", skill)
+        self.assertIn("标「未确认」并写确认方法", skill)
+
+        self.assertIn("只读查询和只生成快照同样适用", review)
+        self.assertIn("单列本次使用技能时实际发现的脚本问题、流程问题或改进建议", review)
+        self.assertIn("没有发现时写「无」", review)
+        self.assertIn("未确认的写明确认方法", review)
+
+        sp252 = clause(spec, "SP-252")
+        self.assertIn("只读查询和只生成参考快照", sp252)
+        self.assertIn("在最终汇报中单列「技能反馈」", sp252)
+        self.assertIn("没有发现时必须写「无」", sp252)
+        self.assertIn("不得编造", sp252)
+        sp253 = clause(spec, "SP-253")
+        self.assertIn("脚本问题、流程问题或改进建议", sp253)
+        self.assertIn("位置、触发条件和实际现象与影响", sp253)
+        self.assertIn("关键错误输出与退出码", sp253)
+        self.assertIn("标「未确认」并写确认方法", sp253)
+
+    def test_skill_feedback_keeps_authorization_boundaries(self) -> None:
+        skill = read(SKILL)
+        review = read(REVIEW)
+        spec = read(AUTOUPDATE / "6.SPEC" / "011-审阅验证与文档收口契约.md")
+
+        self.assertIn("不得编造反馈", skill)
+        self.assertIn("待维护 mod 自身的错误", skill)
+        self.assertIn("技能说明或退出码表已明确解释的正常结果", skill)
+        self.assertIn("不得为反馈擅自修改已安装技能、脚本或目标项目规则", skill)
+        self.assertIn("不得自动上传或发送反馈", skill)
+        self.assertIn("阻塞当前任务时，仍按原规则及时汇报", skill)
+        self.assertIn("再次列出", skill)
+        self.assertIn("不得把待维护 mod 自身的问题", review)
+        self.assertIn("不得为反馈擅自修改技能或自动上传", review)
+
+        sp252 = clause(spec, "SP-252")
+        self.assertIn("待维护 mod 自身的问题", sp252)
+        self.assertIn("已明确解释的正常结果", sp252)
+        sp254 = clause(spec, "SP-254")
+        self.assertIn("不得扩大任务授权", sp254)
+        self.assertIn("不得为反馈擅自修改已安装技能、脚本或目标项目规则", sp254)
+        self.assertIn("不得自动上传或发送反馈", sp254)
+        self.assertIn("及时汇报", sp254)
+        self.assertIn("再次列出", sp254)
+
+        design = read(AUTOUPDATE / "1.PRD" / "007-精简设计.md")
+        sdd_010 = read(AUTOUPDATE / "5.SDD" / "010-维护审阅与文档收口流程.md")
+        sdd_008 = read(AUTOUPDATE / "5.SDD" / "008-第一版工具结构.md")
+        self.assertIn("使用反馈", design)
+        self.assertIn("所有使用场景", sdd_010)
+        self.assertIn("r9", sdd_008)
+        for path in (
+            ROOT / "README.md",
+            AUTOUPDATE / "README.md",
+            AUTOUPDATE / "9.SRC" / "README.md",
+        ):
+            with self.subTest(path=str(path.relative_to(ROOT))):
+                self.assertIn("使用反馈", read(path))
 
     def test_historical_rule_notes_are_not_marked_current(self) -> None:
         historical = read(AUTOUPDATE / "3.DOCS" / "007-T-初始环境准备归并核验.md")
@@ -276,25 +350,25 @@ class SkillRevisionTests(unittest.TestCase):
         self.assertIn("016-S", report_014)
         self.assertIn("TEST_CASES-07", cases_06)
 
-    def test_latest_changelog_and_output_describe_r8(self) -> None:
+    def test_latest_changelog_and_output_describe_r9(self) -> None:
         changelog = read(AUTOUPDATE / "9.SRC" / "CHANGELOG.md")
         latest = changelog.split("## [", 1)[1].split("\n## [", 1)[0]
-        self.assertIn("修订 8", latest)
-        self.assertIn("每个目标版本", latest)
-        self.assertIn("简单启动试运行", latest)
-        self.assertIn("nomods", latest)
-        self.assertIn("默认可用", latest)
-        self.assertIn("启动记录", latest)
+        self.assertIn("修订 9", latest)
+        self.assertIn("使用反馈", latest)
+        self.assertIn("只读查询", latest)
+        self.assertIn("技能反馈", latest)
+        self.assertIn("不自动上传", latest)
         output = read(AUTOUPDATE / "10.OUTPUT" / "OUTPUT.md")
-        self.assertIn("mod-auto-update-0.4.0-dev-r8.zip", output)
-        self.assertIn("均已同步为 r8", output)
-        self.assertNotIn("当前 r7 候选包", output)
+        self.assertIn("mod-auto-update-0.4.0-dev-r9.zip", output)
+        self.assertIn("均已同步为 r9", output)
+        self.assertNotIn("当前 r8 候选包", output)
         design = read(AUTOUPDATE / "1.PRD" / "007-精简设计.md")
-        self.assertIn("当前修订候选 r8", design)
+        self.assertIn("当前修订候选 r9", design)
         readme = read(AUTOUPDATE / "README.md")
         self.assertIn("nomods", readme)
         self.assertIn("不自动启动游戏", readme)
         self.assertIn("默认可用", readme)
+        self.assertIn("使用反馈", readme)
 
     def test_evidence_report_distinguishes_workshop_and_ritsulib(self) -> None:
         self.assertTrue(EVIDENCE.is_file(), f"缺少证据报告：{EVIDENCE}")
@@ -336,8 +410,8 @@ class SkillRevisionTests(unittest.TestCase):
                 for name, data in expected.items():
                     self.assertEqual(installed[name], data, name)
 
-    def test_r8_package_matches_skill_source(self) -> None:
-        package = AUTOUPDATE / "10.OUTPUT" / "mod-auto-update-0.4.0-dev-r8.zip"
+    def test_r9_package_matches_skill_source(self) -> None:
+        package = AUTOUPDATE / "10.OUTPUT" / "mod-auto-update-0.4.0-dev-r9.zip"
         self.assertTrue(package.is_file(), f"缺少候选包：{package}")
         expected = source_files()
         with ZipFile(package) as archive:
