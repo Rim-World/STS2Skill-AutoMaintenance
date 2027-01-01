@@ -88,3 +88,4 @@
 | `logs/032-readme-check-r3-final2.log` | 2027-01-02 00:26 | 否 | 2.1 | 最终 r3 的 README 结构检查回归 16 项通过 | 是 |
 | `logs/033-release-package-r3-final2.log` | 2027-01-02 00:26 | 否 | 2.7 | 最终 r3 的发布包与资产选择回归 23 项通过 | 是 |
 | `logs/034-skill-rules-r3-final2.log` | 2027-01-02 00:26 | 否 | 1.4 | 最终 r3 的本地仓库规则、技能规则与安装包一致性 11 项通过 | 是 |
+| `logs/035-skill-rules-r3-after-backfill.log` | 2027-01-02 00:29 | 否 | 1.4 | 回填提交编号与完成状态后 11 项技能规则测试通过 | 是 |
