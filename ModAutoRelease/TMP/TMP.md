@@ -2,7 +2,7 @@
 
 本文件登记 ModAutoRelease 项目内的临时文件。测试日志留在被忽略的 `8.TEST/<版本>/logs/`，系统临时目录中的快照与修复包见 [out-of-project.md](out-of-project.md)。
 
-> 最后更新：2027-01-02 05:12
+> 最后更新：2027-01-02 05:52
 
 ## 0.3.0-dev
 
@@ -12,6 +12,9 @@
 | `0.3.0-dev/release-inventory-before-cleanup.json` | 2027-01-02 04:59 | 否 | 151.7 | 清理前 18 个仓库的 Release、附件与仓库状态清单 | 是 |
 | `0.3.0-dev/migration-run.log` | 2027-01-02 05:00 | 否 | 31.5 | 15 个仓库的删除、发布、核对与回读运行记录 | 是 |
 | `0.3.0-dev/verification-after-cleanup.json` | 2027-01-02 05:06 | 否 | 16.0 | 清理后 18 个仓库逐附件核验结果 | 是 |
+| `0.3.0-dev/audit_public_releases.py` | 2027-01-02 05:39 | 否 | 22.1 | 公开附件隐私与内容审计脚本，解析 ZIP、PCK 与 PE 调试目录 | 是 |
+| `0.3.0-dev/public-package-audit.json` | 2027-01-02 05:47 | 否 | 97.2 | 最终审计结果：附件成员、PE 调试路径、PCK 条目与隐私扫描 | 是 |
+| `0.3.0-dev/public-package-audit-final.log` | 2027-01-02 05:47 | 否 | 6.2 | 最终审计运行日志 | 是 |
 
 ## 0.2.0-dev
 
