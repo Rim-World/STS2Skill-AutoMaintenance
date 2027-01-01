@@ -19,7 +19,7 @@ git config --get core.hooksPath
 
 | 模式 | 触发条件 | 检查内容 |
 |---|---|---|
-| 快速模式 | 全部暂存路径都以 `.md`、`.markdown`、`.txt` 或 `.rst` 结尾 | 暂存差异空白、隐私、Markdown 相对链接 |
+| 快速模式 | 全部暂存路径都以 `.md`、`.markdown`、`.txt` 或 `.rst` 结尾 | 暂存差异空白、隐私（新增行与暂存快照全量文本/压缩包成员）、Markdown 相对链接 |
 | 全套模式 | 任一暂存路径不属于上述文档类型 | 快速模式全部检查，另加 Pylint Python 静态检查、JSON 与 PowerShell 语法检查，以及 AutoUpdate 命令行版本冒烟 |
 
 没有暂存改动时，门禁直接跳过。检查命令本身使用 `git checkout-index` 把索引导出到临时目录，所有链接和语法检查都针对该暂存快照。工作区里未暂存的修改不会影响本次检查结果。
@@ -27,7 +27,7 @@ git config --get core.hooksPath
 ### 快速模式
 
 - **暂存差异空白**：执行 `git diff --cached --check --no-renames`，拒绝新增行尾随空格等问题。
-- **隐私检查**：阻断 `.env`、`.env.*`、`PRIVACY/`、证书与密钥文件、工具工作痕迹和规则禁止上传的转储路径；扫描新增或修改行的具体本机用户目录、常见令牌、私钥标记、口令赋值和带凭据的 URL。报错只列文件名、行号和类型，不回显命中的敏感值，占位路径 `C:/Users/you/` 等不误报。
+- **隐私检查**：阻断 `.env`、`.env.*`、`PRIVACY/`、证书与密钥文件、工具工作痕迹和规则禁止上传的转储路径；扫描新增或修改行的具体本机用户目录、常见令牌、私钥标记、口令赋值和带凭据的 URL。2027-01-02 起还对暂存快照的全部普通文件做全量文本扫描，并读取 `.zip` 成员内容做同样扫描；损坏、无法读取或超过 20 MB 的压缩包按失败处理。报错只列文件名、成员名、行号和类型，不回显命中的敏感值，占位路径 `C:/Users/you/`、`C:/Users/<user>/` 与 `%USERPROFILE%` 不误报。
 - **Markdown 相对链接**：检查全部已暂存的 Markdown 文件，解析相对文件、目录、图片和页面内锚点之前的目标路径。外部 URL、纯锚点、围栏代码块和行内代码不参与链接检查。
 
 ### 全套模式
@@ -50,7 +50,7 @@ python -m pip install -r ModAutoUpdate/8.TEST/CI-CD/requirements.txt
 
 门禁失败时，提交不会生成。按输出中的文件名、行号和检查项修复，重新 `git add`，再执行 `git commit`。不得使用 `git commit --no-verify` 绕过门禁，也不得使用 `git add -f` 把已忽略的机密或测试数据强行加入暂存区。
 
-隐私检查只约束本次新增或修改的行与新增路径。仓库历史文档中已有的本机路径不会因本次门禁启用而自动清理，也不应在无关改动中顺手改写。
+隐私检查读取暂存快照，不读取未暂存工作区，也不会自动清理历史。全量扫描发现既有内容时会阻止本次提交，需要按用户授权修复后重新暂存；门禁不改写 Git 历史，也不删除文件。未跟踪文件、日志、托管平台缓存和旧远端对象不在扫描范围。
 
 ## 自测
 
@@ -60,4 +60,4 @@ python -m pip install -r ModAutoUpdate/8.TEST/CI-CD/requirements.txt
 python -B ModAutoUpdate/8.TEST/0.4.0-dev/test_local_gate.py -v
 ```
 
-失败方式与验收基准见 [TEST_CASES-04.md](../0.4.0-dev/TEST_CASES-04.md)，Pylint 接入的失败方式见 [TEST_CASES-10.md](../0.4.0-dev/TEST_CASES-10.md)。测试现为 22 项，使用临时 Git 仓库，不会修改本仓库历史。完整运行日志保存在已忽略的 `8.TEST/0.4.0-dev/logs/`。
+失败方式与验收基准见 [TEST_CASES-04.md](../0.4.0-dev/TEST_CASES-04.md)，Pylint 接入的失败方式见 [TEST_CASES-10.md](../0.4.0-dev/TEST_CASES-10.md)，全量隐私检查的失败方式见 [TEST_CASES-11.md](../0.4.0-dev/TEST_CASES-11.md)。测试现为 26 项，使用临时 Git 仓库，不会修改本仓库历史。完整运行日志保存在已忽略的 `8.TEST/0.4.0-dev/logs/`。

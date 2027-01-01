@@ -8,6 +8,8 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import zipfile
+from io import BytesIO
 from pathlib import Path
 
 
@@ -73,6 +75,14 @@ class LocalGateTests(unittest.TestCase):
         path = self.repo / relpath
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(content.encode("utf-8"))
+        return path
+
+    def write_zip(self, relpath: str, members: dict[str, str]) -> Path:
+        path = self.repo / relpath
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with zipfile.ZipFile(path, "w") as archive:
+            for name, content in members.items():
+                archive.writestr(name, content.encode("utf-8"))
         return path
 
     def stage(self, *relpaths: str) -> None:
@@ -185,6 +195,66 @@ class LocalGateTests(unittest.TestCase):
         cp = self.gate()
         out = self.combined(cp)
         self.assertEqual(cp.returncode, 0, out)
+
+    def test_existing_text_profile_path_is_blocked_on_unrelated_change(self) -> None:
+        self.write(
+            "docs/legacy.md",
+            "# 历史记录\n\n旧路径：C:/Users/"
+            + "Alice"
+            + "/work/file.txt\n",
+        )
+        self.git("add", "--", "docs/legacy.md")
+        self.git("commit", "-q", "-m", "legacy path baseline")
+        self.write("README.md", "# Test\n\n只修改说明。\n")
+        self.stage("README.md")
+        cp = self.gate()
+        out = self.combined(cp)
+        self.assertEqual(cp.returncode, 1, out)
+        self.assertIn("全量内容", out)
+        self.assertIn("docs/legacy.md", out)
+        self.assertIn("本地用户目录", out)
+        self.assertIn("docs/legacy.md:3", out)
+
+    def test_existing_zip_member_profile_path_is_blocked(self) -> None:
+        self.write_zip(
+            "10.OUTPUT/legacy.zip",
+            {"pkg/SKILL.md": "示例：C:/Users/" + "Alice" + "/work\n"},
+        )
+        self.git("add", "--", "10.OUTPUT/legacy.zip")
+        self.git("commit", "-q", "-m", "legacy zip baseline")
+        self.write("README.md", "# Test\n\n只修改说明。\n")
+        self.stage("README.md")
+        cp = self.gate()
+        out = self.combined(cp)
+        self.assertEqual(cp.returncode, 1, out)
+        self.assertIn("10.OUTPUT/legacy.zip!pkg/SKILL.md:1", out)
+        self.assertIn("本地用户目录", out)
+
+    def test_zip_member_placeholder_path_is_allowed(self) -> None:
+        self.write_zip(
+            "10.OUTPUT/public.zip",
+            {
+                "pkg/SKILL.md": (
+                    "占位路径：C:/Users/<user>/work 与 %USERPROFILE%/work\n"
+                )
+            },
+        )
+        self.stage("10.OUTPUT/public.zip")
+        cp = self.gate()
+        out = self.combined(cp)
+        self.assertEqual(cp.returncode, 0, out)
+        self.assertIn("全量内容", out)
+
+    def test_unreadable_zip_is_blocked(self) -> None:
+        path = self.repo / "10.OUTPUT" / "broken.zip"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(BytesIO(b"not a zip").getvalue())
+        self.stage("10.OUTPUT/broken.zip")
+        cp = self.gate()
+        out = self.combined(cp)
+        self.assertEqual(cp.returncode, 1, out)
+        self.assertIn("无法扫描压缩包", out)
+        self.assertIn("10.OUTPUT/broken.zip", out)
 
     def test_forbidden_privacy_paths_are_blocked(self) -> None:
         self.write(".env", "A=1\n")

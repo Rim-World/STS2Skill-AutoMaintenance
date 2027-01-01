@@ -363,14 +363,16 @@ class SkillRevisionTests(unittest.TestCase):
         sdd_008 = read(AUTOUPDATE / "5.SDD" / "008-第一版工具结构.md")
         self.assertIn("使用反馈", design)
         self.assertIn("所有使用场景", sdd_010)
-        self.assertIn("r11", sdd_008)
+        self.assertIn("r12", sdd_008)
         for path in (
-            ROOT / "README.md",
             AUTOUPDATE / "README.md",
             AUTOUPDATE / "9.SRC" / "README.md",
         ):
             with self.subTest(path=str(path.relative_to(ROOT))):
                 self.assertIn("使用反馈", read(path))
+        root_readme = read(ROOT / "README.md")
+        self.assertIn("ModAutoUpdate", root_readme)
+        self.assertIn("ModAutoRelease", root_readme)
 
     def test_historical_rule_notes_are_not_marked_current(self) -> None:
         historical = read(AUTOUPDATE / "3.DOCS" / "007-T-初始环境准备归并核验.md")
@@ -389,20 +391,20 @@ class SkillRevisionTests(unittest.TestCase):
         self.assertIn("016-S", report_014)
         self.assertIn("TEST_CASES-07", cases_06)
 
-    def test_latest_changelog_and_output_describe_r11(self) -> None:
+    def test_latest_changelog_and_output_describe_r12(self) -> None:
         changelog = read(AUTOUPDATE / "9.SRC" / "CHANGELOG.md")
         latest = changelog.split("## [", 1)[1].split("\n## [", 1)[0]
-        self.assertIn("修订 11", latest)
-        self.assertIn("Pylint", latest)
-        self.assertIn("check=False", latest)
-        self.assertIn("行为不变", latest)
+        self.assertIn("修订 12", latest)
+        self.assertIn("本机用户目录", latest)
+        self.assertIn("全量", latest)
+        self.assertIn("压缩包", latest)
         self.assertIn("本地门禁", latest)
         output = read(AUTOUPDATE / "10.OUTPUT" / "OUTPUT.md")
-        self.assertIn("mod-auto-update-0.4.0-dev-r11.zip", output)
-        self.assertIn("均已同步为 r11", output)
+        self.assertIn("mod-auto-update-0.4.0-dev-r12.zip", output)
+        self.assertIn("均已同步为 r12", output)
         self.assertNotIn("当前 r10 候选包", output)
         design = read(AUTOUPDATE / "1.PRD" / "007-精简设计.md")
-        self.assertIn("当前修订候选 r11", design)
+        self.assertIn("当前修订候选 r12", design)
         readme = read(AUTOUPDATE / "README.md")
         self.assertIn("nomods", readme)
         self.assertIn("不自动启动游戏", readme)
@@ -449,8 +451,8 @@ class SkillRevisionTests(unittest.TestCase):
                 for name, data in expected.items():
                     self.assertEqual(installed[name], data, name)
 
-    def test_r11_package_matches_skill_source(self) -> None:
-        package = AUTOUPDATE / "10.OUTPUT" / "mod-auto-update-0.4.0-dev-r11.zip"
+    def test_r12_package_matches_skill_source(self) -> None:
+        package = AUTOUPDATE / "10.OUTPUT" / "mod-auto-update-0.4.0-dev-r12.zip"
         self.assertTrue(package.is_file(), f"缺少候选包：{package}")
         expected = source_files()
         with ZipFile(package) as archive:

@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import json
+import io
 import os
 import posixpath
 import re
@@ -13,6 +14,8 @@ import sys
 import tempfile
 import time
 import argparse
+import zipfile
+import zlib
 from pathlib import Path, PurePosixPath
 from urllib.parse import unquote
 
@@ -107,6 +110,8 @@ LINK_RE = re.compile(
 )
 SCHEME_RE = re.compile(r"^[A-Za-z][A-Za-z0-9+.-]*:")
 MAX_REPORTED_ERRORS = 30
+MAX_PRIVACY_SCAN_BYTES = 20 * 1024 * 1024
+MAX_ZIP_DEPTH = 2
 
 
 class GateFailure(Exception):
@@ -314,6 +319,83 @@ def check_privacy(root: Path, non_deleted: list[str]) -> bool:
         print_errors(errors)
         return False
     print("[通过] 隐私检查（新增行与变更路径）")
+    return True
+
+
+def scan_text_privacy(location: str, data: bytes, errors: list[str]) -> None:
+    if len(data) > MAX_PRIVACY_SCAN_BYTES:
+        errors.append(
+            f"{location}：超过隐私扫描上限（{len(data)} 字节，上限 {MAX_PRIVACY_SCAN_BYTES}）"
+        )
+        return
+    text = data.decode("utf-8-sig", errors="ignore")
+    for lineno, line in enumerate(text.splitlines(), start=1):
+        for label in privacy_labels_for_line(line):
+            errors.append(f"{location}:{lineno}：{label}")
+
+
+def scan_zip_privacy(
+    location: str, data: bytes, errors: list[str], depth: int = 0
+) -> None:
+    if depth > MAX_ZIP_DEPTH:
+        errors.append(f"{location}：嵌套压缩包超过扫描深度")
+        return
+    try:
+        with zipfile.ZipFile(io.BytesIO(data)) as archive:
+            for info in archive.infolist():
+                if info.is_dir():
+                    continue
+                member_location = f"{location}!{info.filename}"
+                if info.file_size > MAX_PRIVACY_SCAN_BYTES:
+                    errors.append(
+                        f"{member_location}：超过隐私扫描上限（{info.file_size} 字节）"
+                    )
+                    continue
+                try:
+                    member = archive.read(info)
+                except (
+                    zipfile.BadZipFile,
+                    OSError,
+                    RuntimeError,
+                    NotImplementedError,
+                    EOFError,
+                    ValueError,
+                    zlib.error,
+                ) as exc:
+                    errors.append(
+                        f"{member_location}：无法读取压缩包成员（{type(exc).__name__}）"
+                    )
+                    continue
+                if info.filename.lower().endswith(".zip"):
+                    scan_zip_privacy(member_location, member, errors, depth + 1)
+                else:
+                    scan_text_privacy(member_location, member, errors)
+    except (zipfile.BadZipFile, OSError, ValueError) as exc:
+        errors.append(f"{location}：无法扫描压缩包（{type(exc).__name__}）")
+
+
+def check_snapshot_privacy(snapshot: Path) -> bool:
+    errors: list[str] = []
+    file_count = 0
+    zip_count = 0
+    for path in sorted(snapshot.rglob("*")):
+        if not path.is_file():
+            continue
+        rel = path.relative_to(snapshot).as_posix()
+        data = path.read_bytes()
+        if path.suffix.lower() == ".zip":
+            zip_count += 1
+            scan_zip_privacy(rel, data, errors)
+        else:
+            file_count += 1
+            scan_text_privacy(rel, data, errors)
+    if errors:
+        print(f"[失败] 隐私检查（全量内容，{len(errors)} 处）")
+        print_errors(errors)
+        return False
+    print(
+        f"[通过] 隐私检查（全量内容：{file_count} 个文件，{zip_count} 个压缩包）"
+    )
     return True
 
 
@@ -636,6 +718,7 @@ def main() -> int:
         with tempfile.TemporaryDirectory(prefix="autoupdate-gate-") as tmp_name:
             snapshot = Path(tmp_name)
             export_index_snapshot(root, snapshot)
+            static_ok = check_snapshot_privacy(snapshot) and static_ok
             static_ok = check_markdown_links(snapshot) and static_ok
             lint_ok = True
             if not fast_mode:
