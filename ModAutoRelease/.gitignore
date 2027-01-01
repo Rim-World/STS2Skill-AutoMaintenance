@@ -1,0 +1,15 @@
+# 用户原始 prompt 只保留在本机，不随技能仓库分发。
+/1.PRD/用户prompt/
+
+# Python 工具运行时缓存。
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# 测试日志、测试工作目录与测试产物只保存在本机，不随仓库分发。
+/8.TEST/*/logs/
+/8.TEST/*/work/
+/8.TEST/*/artifacts/
+
+# 施工临时目录只保存在本机。
+/TMP/*/

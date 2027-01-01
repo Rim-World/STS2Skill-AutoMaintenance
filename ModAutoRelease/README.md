@@ -1,0 +1,77 @@
+# ModAutoRelease
+
+ModAutoRelease 是《杀戮尖塔 2》已有 mod 的发布技能工程。它只由用户显式调用，模型不得自动触发。技能按固定顺序完成三件事：
+
+1. 按用户指定目标版本，最小修改 `description/` 下中英文 `.md` 的当前支持版本号数字；脚本确保每个 `.md` 的改动只是数字且不超过 10 字节，其他问题只报告不修改。
+2. 以修改后的 description 为底稿，创建或更新 GitHub 用的 `README.md`（中文）与 `README.en.md`（英文）；两者顶部互链，并补齐仓库结构、构建与所需环境、安装与使用、MITNC 1.0 许可证。
+3. 核对 GitHub Release 上的 mod 压缩包：必须是单一顶层文件夹，解压后文件与游戏 `mods` 目录中已安装副本（排除 `.sts2-workshop-uploader/`）不多不少、逐字节一致。
+
+## 当前版本
+
+- 版本：`0.1.0-dev`，候选包 r2。
+- 技能源码：[9.SRC/mod-auto-release/SKILL.md](9.SRC/mod-auto-release/SKILL.md)
+- 当前候选包：[mod-auto-release-0.1.0-dev-r2.zip](10.OUTPUT/mod-auto-release-0.1.0-dev-r2.zip)，23,699 字节，SHA-256 `9DE7C8687EA1441B5031A90F35EA908ECD31F420026C9E0F63A9DD94EFA5ACDD`。
+- 已同步安装到 `%USERPROFILE%\.dsh\skills\mod-auto-release` 与 `%USERPROFILE%\.agents\skills\mod-auto-release`，两处各 12 个文件与源码一致。
+- 候选包尚未经过用户实机验收，也未对真实 mod 执行 description/README 修改和完整端到端发布流程。
+
+## 技能入口
+
+`SKILL.md` 头部设置 `disable-model-invocation: true`，该技能不会进入模型技能目录，只在用户显式调用后加载。技能说明见 [SKILL.md](9.SRC/mod-auto-release/SKILL.md)，参考资料如下：
+
+- [description 规则](9.SRC/mod-auto-release/references/description规则.md)
+- [README 规则](9.SRC/mod-auto-release/references/README规则.md)
+- [发布包核对与修复](9.SRC/mod-auto-release/references/发布包核对与修复.md)
+
+## 工具命令
+
+在技能目录运行：
+
+```powershell
+python scripts/release.py --version
+python scripts/release.py description snapshot --mod-root "<目标 mod 仓库>"
+python scripts/release.py description check --mod-root "<目标 mod 仓库>"
+python scripts/release.py readme check --mod-root "<目标 mod 仓库>"
+python scripts/release.py release check --mod-root "<目标 mod 仓库>" --installed-mod "<mods 下的已安装 mod 文件夹>"
+python scripts/release.py release check --zip-file "<本地 zip>" --installed-mod "<已安装 mod 文件夹>"
+python scripts/release.py release package --installed-mod "<已安装 mod 文件夹>" --output "<新 zip 路径>"
+```
+
+退出码：`0` 成功或核对通过，`1` 校验不通过，`2` 参数、文件、快照、`gh` 或网络等导致无法完成。工具只使用 Python 标准库，在线核对使用本机 `gh`。完整说明见 [9.SRC/README.md](9.SRC/README.md)。
+
+## 边界
+
+- 不修改 LICENSE、manifest、源码、配置、`10.OUTPUT` 或 description 的非数字内容。
+- 不自动上传、替换或删除 GitHub Release 资产；替换需用户在当次会话明确同意。
+- 不修改 Steam 创意工坊；工坊描述由用户手动发布。
+- 核对发布包只证明与已安装副本逐字节一致，不等于游戏内实际运行测试。
+
+## 目录与文档
+
+| 位置 | 内容 |
+|---|---|
+| [1.PRD](1.PRD/PRD.md) | 需求与验收标准 |
+| [2.PLANS](2.PLANS/PLANS.md) | 施工计划 |
+| [3.DOCS](3.DOCS/DOCS.md) | 调研与核验记录 |
+| [4.ADR](4.ADR/ADR.md) | 技术取舍 |
+| [5.SDD](5.SDD/SDD.md) | 设计 |
+| [6.SPEC](6.SPEC/SPEC.md) | 对外行为规范 |
+| [7.ChangeLog](7.ChangeLog/ChangeLog.md) | 版本日志 |
+| [8.TEST](8.TEST/TEST.md) | 测试文件与日志登记 |
+| [9.SRC](9.SRC/README.md) | 技能源码、README 与 CHANGELOG |
+| [10.OUTPUT](10.OUTPUT/OUTPUT.md) | 候选包登记 |
+| [TOOLS](TOOLS/TOOLS.md) | 自写安装与打包脚本 |
+| [TMP](TMP/TMP.md) | 临时文件登记 |
+
+## 验证状态
+
+- 已验证：65 项自动化测试全部通过（description 16、README 16、发布包与资产选择 23、技能规则与包一致性 10）。
+- 已验证：对 4 个真实 GitHub Release 完成只读核对；RevertSynchronize v1.2.2 通过，其余三个分别暴露内容不一致、散文件布局、反斜杠路径问题。
+- 已验证：源码、双安装目录与 r2 候选包 12 个文件逐字节一致。
+- 未验证：在真实 mod 上执行 description 修改、README 重写及完整发布流程；游戏内运行。
+- 未执行：独立审阅；本轮未启动子代理。
+
+详细记录见 [发布技能调研与核验](3.DOCS/001-T-发布技能调研与核验.md)。
+
+## 本地门禁
+
+仓库使用本地 `pre-commit` 门禁，配置与 AutoUpdate 共用 `ModAutoUpdate/8.TEST/CI-CD`。纯文档走快速门禁；代码、脚本与压缩包改动走全套门禁。提交前先在本项目根目录运行 [TOOLS/scripts/sync-skill.ps1](TOOLS/scripts/sync-skill.ps1) 更新双安装目录与候选包（目标文件已存在时会拒绝打包）。

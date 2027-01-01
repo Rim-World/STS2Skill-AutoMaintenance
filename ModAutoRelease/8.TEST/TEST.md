@@ -1,0 +1,37 @@
+# 测试文件登记
+
+本目录登记 ModAutoRelease 开发过程中的测试用例、测试脚本与日志。测试日志与临时工作目录含本机路径，已被 `.gitignore` 排除，只保留在本机。
+
+> 最后更新：2027-01-01 21:24
+
+## 0.1.0-dev
+
+| 文件名 | 创建时间 | 是否清理 | 文件大小（KB） | 用途 | 引用和复用 |
+|---|---|---|---:|---|---|
+| `TEST_CASES-01.md` | 2027-01-01 21:07 | 否 | 1.9 | 第一版失败方式与验收基准 | 是 |
+| `support.py` | 2027-01-01 21:07 | 否 | 1.2 | 测试共用路径与命令行调用 | 是 |
+| `release_assets_helper.py` | 2027-01-01 21:07 | 否 | 0.4 | 导入并测试 Release 资产选择函数 | 是 |
+| `test_description_guard.py` | 2027-01-01 21:07 | 否 | 7.5 | description 快照、数字改动计数、10 字节上限、非数字与非 `.md` 拒绝（16 项） | 是 |
+| `test_readme_check.py` | 2027-01-01 21:07 | 否 | 7.2 | README 文件、顶部互链、必需标题、许可证与可疑标题警告（16 项） | 是 |
+| `test_release_package.py` | 2027-01-01 21:07 | 否 | 11.8 | 发布包布局、文件集合、逐字节比较、危险条目、打包与资产选择（23 项） | 是 |
+| `test_skill_rules.py` | 2027-01-01 21:07 | 否 | 6.2 | 手动调用头部、规则文本、安装副本与 r2 包一致性（10 项） | 是 |
+| `logs/001-baseline-test_description_guard.log` | 2027-01-01 21:07 | 否 | 17.2 | 实现前失败基线：description 护栏 | 是 |
+| `logs/001-baseline-test_readme_check.log` | 2027-01-01 21:07 | 否 | 15.1 | 实现前失败基线：README 检查 | 是 |
+| `logs/001-baseline-test_release_package.log` | 2027-01-01 21:07 | 否 | 21.0 | 实现前失败基线：发布包与资产选择 | 是 |
+| `logs/001-baseline-test_skill_rules.log` | 2027-01-01 21:07 | 否 | 15.5 | 实现前失败基线：技能规则与打包 | 是 |
+| `logs/002-impl-first-test_description_guard.log` | 2027-01-01 21:10 | 否 | 1.9 | 首版实现后 description 测试通过 | 是 |
+| `logs/002-impl-first-test_readme_check.log` | 2027-01-01 21:11 | 否 | 1.9 | 首版实现后 README 测试通过 | 是 |
+| `logs/002-impl-first-test_release_package.log` | 2027-01-01 21:11 | 否 | 4.7 | 首版实现后发布包测试：两项构造失败（反斜杠、加密标志） | 是 |
+| `logs/003-impl-fix-two-tests.log` | 2027-01-01 21:12 | 否 | 3.6 | 修正加密测试后仍剩反斜杠测试失败 | 是 |
+| `logs/004-impl-package-tests-pass.log` | 2027-01-01 21:13 | 否 | 2.6 | 发布包与资产选择 23 项测试全部通过 | 是 |
+| `logs/005-install-package-r1.log` | 2027-01-01 21:13 | 否 | 0.7 | r1 中间候选包与双目录同步 12 个文件一致 | 是 |
+| `logs/006-skill-rules-after-install.log` | 2027-01-01 21:14 | 否 | 1.2 | 首次安装后技能规则测试通过 | 是 |
+| `logs/007-real-release-phantom-killer.log` | 2027-01-01 21:14 | 否 | 0.8 | 真实 Release 只读核对：布局正确但与已安装副本 3 个文件内容不一致 | 是 |
+| `logs/007-real-release-prismatic-gem.log` | 2027-01-01 21:14 | 否 | 1.0 | 真实 Release 只读核对：散文件顶层布局失败 | 是 |
+| `logs/008-real-release-osty.log` | 2027-01-01 21:14 | 否 | 1.2 | 真实 Release 只读核对：反斜杠条目失败 | 是 |
+| `logs/008-real-release-revert-synchronize.log` | 2027-01-01 21:14 | 否 | 0.8 | 真实 Release 只读核对：通过 | 是 |
+| `logs/009-readme-boundary-tests.log` | 2027-01-01 21:18 | 否 | 2.0 | README 顶部第 20 行边界测试通过（16 项） | 是 |
+| `logs/010-install-package-r2.log` | 2027-01-01 21:19 | 否 | 0.7 | r2 候选包与双目录同步 12 个文件一致 | 是 |
+| `logs/011-skill-rules-r2.log` | 2027-01-01 21:19 | 否 | 1.2 | r2 安装后技能规则测试通过 | 是 |
+| `logs/012-all-tests-r2.log` | 2027-01-01 21:20 | 否 | 7.7 | 最终 65 项回归全部通过，四个脚本退出码为 0 | 是 |
+| `logs/013-real-release-revert-synchronize-modroot.log` | 2027-01-01 21:24 | 否 | 0.8 | 用 `--mod-root` 自动推断仓库再次只读核对 RevertSynchronize：通过；目标仓库干净 | 是 |
